@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b88975f0754e4914599f940d354c168a, type: 3}
+  m_Name: Raccoon
+  m_EditorClassIdentifier: 
+  id: 1
+  displayName: Mapache
+  shortDescription: Agil, urbano y astuto.
+  prefab: {fileID: 4275903174685652973, guid: 78b031be73e44964da21d0f7eadb27ff, type: 3}
+  primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
+  secondaryNeonColor: {r: 0.25, g: 0.27, b: 0.32, a: 1}
+  maxHealth: 90
+  moveSpeed: 6.8
+  sprintSpeed: 10

@@ -1,0 +1,15 @@
+{
+  "preset": "2D View",
+  "status": "ExportStatus.Success",
+  "texture_count": 7,
+  "textures": [
+    "('NR_BLS_CutEdgeSteel', '')",
+    "('NR_BLS_DarkGunmetal', '')",
+    "('NR_BLS_Emission_Cyan', '')",
+    "('NR_BLS_Emission_Magenta', '')",
+    "('NR_BLS_EnergyGlass_Magenta', '')",
+    "('NR_BLS_GraphitePanels', '')",
+    "('NR_BLS_RibbedGripRubber', '')"
+  ],
+  "export_dir": "C:/Users/mrodr/Documents/Codex/2026-06-30/ho/outputs/NeonRoyale_UnityScaffold/Assets/ArtSource/Items/NeonBlaster3D/Substance\\Exports\\UnityURP"
+}

@@ -1,0 +1,159 @@
+using NeonRoyale.AI;
+using NeonRoyale.Combat;
+using NeonRoyale.Core;
+using NeonRoyale.Game;
+using NeonRoyale.Player;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace NeonRoyale.Bootstrap
+{
+    public sealed class BotMatchSpawner : MonoBehaviour
+    {
+        [SerializeField] private CharacterRoster roster;
+        [SerializeField] private BattleRoyaleGameMode gameMode;
+        [SerializeField] private int botCount = 9;
+        [SerializeField] private float spawnRadius = 62f;
+        [SerializeField] private bool randomizeSpawn = true;
+        [SerializeField] private bool randomizeCharacters = true;
+        [SerializeField] private Vector3 spawnCenter = Vector3.zero;
+        [SerializeField] private float minimumSpawnSeparation = 16f;
+        [SerializeField] private float maximumSpawnHeight = 1.25f;
+
+        private static readonly Vector3[] PreferredSpawnPositions =
+        {
+            new Vector3(36f, 0f, 0f),
+            new Vector3(-36f, 0f, 0f),
+            new Vector3(0f, 0f, 36f),
+            new Vector3(0f, 0f, -36f),
+            new Vector3(36f, 0f, 36f),
+            new Vector3(-36f, 0f, 36f),
+            new Vector3(36f, 0f, -36f),
+            new Vector3(-36f, 0f, -36f),
+            new Vector3(18f, 0f, 0f)
+        };
+
+        private void Start()
+        {
+            if (roster == null || roster.Characters == null || roster.Characters.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < botCount; i++)
+            {
+                CharacterDefinition definition = PickBotCharacter(i);
+                if (definition == null || definition.prefab == null)
+                {
+                    continue;
+                }
+
+                Vector3 requestedPosition = i < PreferredSpawnPositions.Length
+                    ? PreferredSpawnPositions[i]
+                    : GetFallbackSpawnPosition(i);
+                Vector3 position = randomizeSpawn
+                    ? MatchSpawnResolver.FindRandomSpawn(spawnCenter, spawnRadius, requestedPosition, minimumSpawnSeparation, maximumSpawnHeight)
+                    : MatchSpawnResolver.ResolveNearestValidSpawn(requestedPosition, maximumSpawnHeight, minimumSpawnSeparation);
+                if (!randomizeSpawn)
+                {
+                    MatchSpawnResolver.Reserve(position);
+                }
+
+                GameObject bot = Instantiate(definition.prefab, position, Quaternion.identity);
+                bot.name = "Bot_" + definition.displayName;
+
+                ThirdPersonMotor motor = bot.GetComponent<ThirdPersonMotor>();
+                if (motor != null)
+                {
+                    Destroy(motor);
+                }
+
+                WeaponLoadout loadout = bot.GetComponent<WeaponLoadout>();
+                EnergyWeapon existingWeapon = bot.GetComponent<EnergyWeapon>();
+                Projectile projectile = loadout != null ? loadout.ProjectilePrefab : null;
+                Transform muzzle = loadout != null && loadout.Muzzle != null ? loadout.Muzzle : bot.transform.Find("Muzzle");
+                GameObject muzzleFlash = loadout != null ? loadout.MuzzleFlashPrefab : null;
+                if (projectile == null && existingWeapon != null)
+                {
+                    projectile = existingWeapon.ProjectilePrefab;
+                }
+
+                if (existingWeapon != null)
+                {
+                    Destroy(existingWeapon);
+                }
+
+                if (bot.GetComponent<CombatInventory>() == null)
+                {
+                    bot.AddComponent<CombatInventory>();
+                }
+
+                NavMeshAgent agent = bot.GetComponent<NavMeshAgent>();
+                if (agent == null)
+                {
+                    agent = bot.AddComponent<NavMeshAgent>();
+                }
+
+                ConfigureAgent(agent, definition);
+                if (NavMesh.SamplePosition(bot.transform.position, out NavMeshHit agentHit, 4f, NavMesh.AllAreas))
+                {
+                    agent.Warp(agentHit.position);
+                }
+
+                SimpleBattleBot ai = bot.AddComponent<SimpleBattleBot>();
+                ai.Configure(projectile, muzzle, muzzleFlash);
+                ai.ApplyStats(definition.moveSpeed, definition.sprintSpeed);
+
+                SimpleHealth health = bot.GetComponent<SimpleHealth>();
+                if (health != null)
+                {
+                    health.ApplyMaxHealth(definition.maxHealth);
+                    if (gameMode != null)
+                    {
+                        gameMode.RegisterPlayer(health);
+                    }
+                }
+            }
+        }
+
+        private Vector3 GetFallbackSpawnPosition(int index)
+        {
+            float angle = (360f / Mathf.Max(1, botCount)) * index * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnRadius;
+        }
+
+        private CharacterDefinition PickBotCharacter(int index)
+        {
+            if (!randomizeCharacters)
+            {
+                return roster.Characters[index % roster.Characters.Count];
+            }
+
+            for (int attempt = 0; attempt < roster.Characters.Count * 2; attempt++)
+            {
+                CharacterDefinition candidate = roster.Characters[Random.Range(0, roster.Characters.Count)];
+                if (candidate != null && candidate.prefab != null)
+                {
+                    return candidate;
+                }
+            }
+
+            return roster.Characters[index % roster.Characters.Count];
+        }
+
+        private static void ConfigureAgent(NavMeshAgent agent, CharacterDefinition definition)
+        {
+            agent.speed = definition.moveSpeed;
+            agent.angularSpeed = 720f;
+            agent.acceleration = 24f;
+            agent.stoppingDistance = 12f;
+            agent.radius = 0.45f;
+            agent.height = 2.2f;
+            agent.baseOffset = 0f;
+            agent.autoBraking = false;
+            agent.autoTraverseOffMeshLink = true;
+            agent.updateRotation = false;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+        }
+    }
+}

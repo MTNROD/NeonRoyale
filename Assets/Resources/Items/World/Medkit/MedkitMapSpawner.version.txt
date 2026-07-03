@@ -1,0 +1,1 @@
+2_auto_reinstall_after_prototype_build

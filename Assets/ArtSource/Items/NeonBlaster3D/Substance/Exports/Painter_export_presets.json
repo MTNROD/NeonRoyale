@@ -1,0 +1,34 @@
+[
+  {
+    "name": "2D View",
+    "url": "export-preset-generator://viewport2d"
+  },
+  {
+    "name": "Document channels + Normal + AO (No Alpha)",
+    "url": "export-preset-generator://doc-channel-normal-no-alpha"
+  },
+  {
+    "name": "Document channels + Normal + AO (With Alpha)",
+    "url": "export-preset-generator://doc-channel-normal-with-alpha"
+  },
+  {
+    "name": "Sketchfab",
+    "url": "export-preset-generator://sketchfab"
+  },
+  {
+    "name": "Substance 3D Stager",
+    "url": "export-preset-generator://adobe-standard-material"
+  },
+  {
+    "name": "USDz (Apple AR)",
+    "url": "export-preset-generator://usd"
+  },
+  {
+    "name": "glTF PBR Metal Roughness",
+    "url": "export-preset-generator://gltf"
+  },
+  {
+    "name": "glTF PBR Metal Roughness + Displacement texture (experimental)",
+    "url": "export-preset-generator://gltf-displacement"
+  }
+]
