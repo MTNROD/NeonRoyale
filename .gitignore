@@ -22,4 +22,5 @@
 *.VC.db
 
 .DS_Store
-Thumbs.db
+Thumbs.db*.spp
+*.spp
