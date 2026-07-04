@@ -83,3 +83,4 @@ Material:
     - _Color: {r: 1, g: 0.69, b: 0, a: 0.75}
     - _EmissionColor: {r: 3.1, g: 2.139, b: 0, a: 3.1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,13 +1,12 @@
+import os
+
 import substance_painter as sp
 from substance_painter import layerstack, project, textureset
 from substance_painter.colormanagement import Color, GenericColorSpace
 
 
-SPP_PATH = (
-    "C:/Users/mrodr/Documents/Codex/2026-06-30/ho/outputs/"
-    "NeonRoyale_UnityScaffold/Assets/ArtSource/Items/NeonBlaster3D/"
-    "Substance/NR_Item_NeonBlaster_BakePass.spp"
-)
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SPP_PATH = os.path.join(ROOT, "NR_Item_NeonBlaster_BakePass.spp")
 
 
 MATERIAL_PASS = {

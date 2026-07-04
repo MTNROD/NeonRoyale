@@ -22,5 +22,6 @@
 *.VC.db
 
 .DS_Store
-Thumbs.db*.spp
+Thumbs.db
 *.spp
+!Assets/ArtSource/Items/NeonBlaster3D/Substance/NR_Item_NeonBlaster_BakePass.spp

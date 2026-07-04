@@ -844,7 +844,7 @@ namespace NeonRoyale.EditorTools
 
             Text controls = CreateText(
                 optionsPanel.transform,
-                "WASD - Mover\nMouse / stick derecho - Camara y reticula\nShift - Correr\nC - Agacharse\nSpace - Saltar\nE - Recoger loot enfocado\nTAB / I - Abrir mochila\n1 - Usar mejor botiquin\n2 - Usar mejor escudo\n3 - Usar mejor booster\nClick izquierdo - Disparar\nClick derecho / Fire2 - Apuntar\nESC - Pausar / Continuar",
+                "WASD / stick izquierdo - Mover\nMouse / stick derecho - Camara y reticula\nShift / L3 - Correr\nC / B-Circle - Agacharse\nSpace / A-Cross - Saltar\nE / X-Square - Recoger loot o recargar\nTAB / I / Y-Triangle - Abrir mochila\n1 / cruceta arriba - Usar mejor botiquin\n2 / cruceta izquierda - Usar mejor escudo\n3 / cruceta derecha - Usar mejor booster\nClick izquierdo / RT-R2 - Disparar\nClick derecho / LT-L2 - Apuntar\nESC / Menu-Options - Pausar / Continuar",
                 18,
                 TextAnchor.MiddleLeft,
                 new Vector2(0.5f, 0.48f),

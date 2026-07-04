@@ -1,14 +1,11 @@
 using NeonRoyale.Combat;
+using NeonRoyale.Core;
 using UnityEngine;
 
 namespace NeonRoyale.Player
 {
     public sealed class PickupInteractor : MonoBehaviour
     {
-        [SerializeField] private KeyCode pickupKey = KeyCode.E;
-        [SerializeField] private KeyCode medkitKey = KeyCode.Alpha1;
-        [SerializeField] private KeyCode shieldKey = KeyCode.Alpha2;
-        [SerializeField] private KeyCode speedBoostKey = KeyCode.Alpha3;
         [SerializeField] private float pickupRadius = 3f;
         [SerializeField] private float weaponReplaceHoldSeconds = 0.5f;
 
@@ -68,17 +65,17 @@ namespace NeonRoyale.Player
 
             UpdatePickupInput();
 
-            if (Input.GetKeyDown(medkitKey) || Input.GetKeyDown(KeyCode.Keypad1))
+            if (GameInput.MedkitDown)
             {
                 inventory.UseUtility(UtilityPickupType.Medkit);
             }
 
-            if (Input.GetKeyDown(shieldKey) || Input.GetKeyDown(KeyCode.Keypad2))
+            if (GameInput.ShieldDown)
             {
                 inventory.UseUtility(UtilityPickupType.Shield);
             }
 
-            if (Input.GetKeyDown(speedBoostKey) || Input.GetKeyDown(KeyCode.Keypad3))
+            if (GameInput.SpeedBoostDown)
             {
                 inventory.UseUtility(UtilityPickupType.SpeedBoost);
             }
@@ -144,7 +141,7 @@ namespace NeonRoyale.Player
                 FocusedLootPrimaryColor = BlasterAmmoDefinition.AccentColor;
                 FocusedLootDescription = "Stack +" + ammoPickup.Amount + " | Reserva " +
                     (loadout != null ? loadout.ReserveAmmo + "/" + loadout.MaxReserveAmmo : "0/" + BlasterAmmoDefinition.MaxReserveAmmo);
-                FocusedLootAction = canCollect ? "E Recoger" : "Reserva llena";
+                FocusedLootAction = canCollect ? "E / X Recoger" : "Reserva llena";
                 return;
             }
 
@@ -157,7 +154,7 @@ namespace NeonRoyale.Player
                 FocusedLootColor = LootRarityStyle.GetColor(utilityPickup.Rarity);
                 FocusedLootPrimaryColor = item != null ? item.PrimaryColor : FocusedLootColor;
                 FocusedLootDescription = item != null ? item.ShortDescription : string.Empty;
-                FocusedLootAction = canCollect ? "E Recoger" : "Inventario lleno";
+                FocusedLootAction = canCollect ? "E / X Recoger" : "Inventario lleno";
             }
         }
 
@@ -269,7 +266,7 @@ namespace NeonRoyale.Player
                 UpdateWeaponHold();
             }
 
-            if (Input.GetKeyDown(pickupKey))
+            if (GameInput.InteractDown)
             {
                 TryPickupClosest();
             }
@@ -296,7 +293,7 @@ namespace NeonRoyale.Player
 
         private void UpdateWeaponHold()
         {
-            if (!Input.GetKey(pickupKey))
+            if (!GameInput.InteractHeld)
             {
                 CancelWeaponHold();
                 return;
@@ -352,7 +349,7 @@ namespace NeonRoyale.Player
             EnsureLoadout();
             if (loadout == null || !loadout.HasWeapon)
             {
-                return canCollect ? "E Recoger" : "No disponible";
+                return canCollect ? "E / X Recoger" : "No disponible";
             }
 
             if (heldWeaponPickup == weaponPickup)
@@ -365,12 +362,12 @@ namespace NeonRoyale.Player
             int currentRank = (int)loadout.CurrentRarity;
             if (canCollect && pickupRank > currentRank)
             {
-                return "Manten E 0.5s Cambiar";
+                return "Manten E / X 0.5s Cambiar";
             }
 
             if (canCollect && pickupRank < currentRank)
             {
-                return "Sin municion: manten E";
+                return "Sin municion: manten E / X";
             }
 
             if (pickupRank <= currentRank)

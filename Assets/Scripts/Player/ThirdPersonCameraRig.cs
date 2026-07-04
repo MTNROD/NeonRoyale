@@ -1,4 +1,5 @@
 using System;
+using NeonRoyale.Core;
 using UnityEngine;
 
 namespace NeonRoyale.Player
@@ -121,27 +122,9 @@ namespace NeonRoyale.Player
             float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
             float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
 
-            float stickX = ReadOptionalAxis("AimHorizontal");
-            float stickY = ReadOptionalAxis("AimVertical");
-            Vector2 stick = new Vector2(stickX, stickY);
-            if (stick.sqrMagnitude > 1f)
-            {
-                stick.Normalize();
-            }
+            Vector2 stick = GameInput.ReadLookStick();
 
             return new Vector2(mouseX, mouseY) + stick * (stickSensitivity * Time.deltaTime);
-        }
-
-        private static float ReadOptionalAxis(string axisName)
-        {
-            try
-            {
-                return Input.GetAxis(axisName);
-            }
-            catch (ArgumentException)
-            {
-                return 0f;
-            }
         }
     }
 }

@@ -26,7 +26,7 @@ namespace NeonRoyale.Bootstrap
             new Vector3(1f, 0f, -1f).normalized,
             new Vector3(-1f, 0f, -1f).normalized
         };
-        private static int activeSceneHandle = -1;
+        private static ulong activeSceneHandle = ulong.MaxValue;
 
         public static Vector3 FindRandomSpawn(Vector3 center, float radius, Vector3 fallbackPosition, float minimumSeparation, float maximumSpawnHeight)
         {
@@ -178,7 +178,7 @@ namespace NeonRoyale.Bootstrap
 
         private static void EnsureSceneReservationScope()
         {
-            int sceneHandle = SceneManager.GetActiveScene().handle;
+            ulong sceneHandle = SceneManager.GetActiveScene().handle.GetRawData();
             if (sceneHandle == activeSceneHandle)
             {
                 return;

@@ -1,4 +1,5 @@
 using NeonRoyale.Combat;
+using NeonRoyale.Core;
 using UnityEngine;
 
 namespace NeonRoyale.Player
@@ -96,7 +97,7 @@ namespace NeonRoyale.Player
 
             UpdateAimAndCrouchState();
 
-            Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            Vector2 input = GameInput.ReadMove();
             Vector3 inputDirection = new Vector3(input.x, 0f, input.y).normalized;
             bool isGrounded = controller.isGrounded;
 
@@ -105,7 +106,7 @@ namespace NeonRoyale.Player
                 verticalVelocity = -2f;
             }
 
-            if (isGrounded && !isCrouched && Input.GetButtonDown("Jump"))
+            if (isGrounded && !isCrouched && GameInput.JumpDown)
             {
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             }
@@ -142,9 +143,9 @@ namespace NeonRoyale.Player
 
         private void UpdateAimAndCrouchState()
         {
-            IsAiming = Input.GetButton("Fire2") || Input.GetMouseButton(1);
+            IsAiming = GameInput.AimHeld;
 
-            if (Input.GetKeyDown(KeyCode.C))
+            if (GameInput.CrouchDown)
             {
                 if (isCrouched)
                 {
@@ -193,7 +194,7 @@ namespace NeonRoyale.Player
 
         private float ResolveMoveSpeed()
         {
-            bool canSprint = !isCrouched && !IsAiming && Input.GetKey(KeyCode.LeftShift);
+            bool canSprint = !isCrouched && !IsAiming && GameInput.SprintHeld;
             float speed = canSprint ? sprintSpeed : moveSpeed;
 
             if (isCrouched)

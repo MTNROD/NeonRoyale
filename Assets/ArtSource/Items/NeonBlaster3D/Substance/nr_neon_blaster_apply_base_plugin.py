@@ -1,10 +1,10 @@
+import os
 import runpy
 
 
-SCRIPT_PATH = (
-    "C:/Users/mrodr/Documents/Codex/2026-06-30/ho/outputs/"
-    "NeonRoyale_UnityScaffold/Assets/ArtSource/Items/NeonBlaster3D/"
-    "Substance/apply_neon_blaster_base_layers.py"
+SCRIPT_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "apply_neon_blaster_base_layers.py",
 )
 
 

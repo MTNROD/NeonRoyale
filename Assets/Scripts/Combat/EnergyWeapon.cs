@@ -1,4 +1,5 @@
 using System;
+using NeonRoyale.Core;
 using NeonRoyale.Player;
 using UnityEngine;
 
@@ -57,7 +58,7 @@ namespace NeonRoyale.Combat
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.R))
+            if (GameInput.ReloadDown && !ShouldReserveReloadInputForLoot())
             {
                 TryReload();
             }
@@ -69,7 +70,7 @@ namespace NeonRoyale.Combat
                 return;
             }
 
-            if (Input.GetButton("Fire1"))
+            if (GameInput.FireHeld)
             {
                 TryFireFromCamera(1);
             }
@@ -121,7 +122,7 @@ namespace NeonRoyale.Combat
 
         private void UpdateChargedInput(NeonBlasterStats stats)
         {
-            if (Input.GetButtonDown("Fire1"))
+            if (GameInput.FireDown)
             {
                 if (!HasMagazineAmmo())
                 {
@@ -132,7 +133,7 @@ namespace NeonRoyale.Combat
                 chargeStartTime = Time.time;
             }
 
-            if (!isCharging || !Input.GetButtonUp("Fire1"))
+            if (!isCharging || !GameInput.FireUp)
             {
                 return;
             }
@@ -263,6 +264,12 @@ namespace NeonRoyale.Combat
             {
                 loadout.TryReload();
             }
+        }
+
+        private bool ShouldReserveReloadInputForLoot()
+        {
+            PickupInteractor pickupInteractor = GetComponent<PickupInteractor>();
+            return pickupInteractor != null && pickupInteractor.HasFocusedLoot && GameInput.InteractDown;
         }
 
         private Vector3 ResolveFireDirection(Transform firePoint)

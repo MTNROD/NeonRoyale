@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NeonRoyale.Combat;
+using NeonRoyale.Core;
 using NeonRoyale.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -246,7 +247,7 @@ namespace NeonRoyale.UI
             UpdateWeaponIcon(hasWeapon);
             int slots = GetUsedBackpackSlots();
             int maxSlots = inventory != null ? inventory.BackpackSlots : 0;
-            hotbarLabel.text = weapon + "\nMochila " + slots + " / " + maxSlots + "    TAB / I";
+            hotbarLabel.text = weapon + "\nMochila " + slots + " / " + maxSlots + "    TAB / I / Y";
         }
 
         private string BuildWeaponLabel(NeonBlasterStats stats)
@@ -371,7 +372,7 @@ namespace NeonRoyale.UI
             CreateSelectedItemPanel();
 
             Text footer = CreateText(inventoryPanel.transform, "Inventory Footer", 15, TextAnchor.MiddleLeft, new Vector2(0f, 0f), new Vector2(36f, 32f), new Vector2(780f, 30f));
-            footer.text = "Click selecciona item    E / Enter / Espacio usa seleccionado    1 / 2 / 3 usan atajos";
+            footer.text = "Click selecciona item    E / Enter / Espacio / A usa seleccionado    1 / 2 / 3 o cruceta usan atajos";
             footer.color = new Color(1f, 1f, 1f, 0.58f);
             inventoryPanel.SetActive(false);
         }
@@ -709,7 +710,7 @@ namespace NeonRoyale.UI
 
         private void HandleInventoryToggleInput()
         {
-            if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I))
+            if (GameInput.InventoryToggleDown)
             {
                 SetInventoryOpen(!inventoryOpen);
             }
@@ -717,25 +718,25 @@ namespace NeonRoyale.UI
 
         private void HandleInventoryUseInput()
         {
-            if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
+            if (GameInput.MedkitDown)
             {
                 UseUtilityFromShortcut(UtilityPickupType.Medkit);
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
+            if (GameInput.ShieldDown)
             {
                 UseUtilityFromShortcut(UtilityPickupType.Shield);
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
+            if (GameInput.SpeedBoostDown)
             {
                 UseUtilityFromShortcut(UtilityPickupType.SpeedBoost);
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space))
+            if (GameInput.SelectedItemUseDown)
             {
                 UseSelectedItem();
             }
@@ -938,7 +939,7 @@ namespace NeonRoyale.UI
             selectedItemBody.text = LootRarityStyle.GetDisplayName(item.Rarity) +
                 "\n" + item.ShortDescription +
                 "\n\nStack x" + selectedStack.Count + " / " + selectedStack.StackLimit +
-                "\nE / Enter / Espacio";
+                "\nE / Enter / Espacio / A";
             selectedItemBody.color = new Color(1f, 1f, 1f, 0.76f);
             selectedUseButton.interactable = selectedStack.Count > 0;
 

@@ -22,6 +22,24 @@ namespace NeonRoyale.UI
             RefreshSelection();
         }
 
+        private void Update()
+        {
+            if (GameInput.MenuPreviousDown)
+            {
+                SelectPrevious();
+            }
+
+            if (GameInput.MenuNextDown)
+            {
+                SelectNext();
+            }
+
+            if (GameInput.MenuSubmitDown)
+            {
+                Play();
+            }
+        }
+
         public void SelectNext()
         {
             if (roster == null || roster.Characters.Count == 0)
@@ -51,7 +69,14 @@ namespace NeonRoyale.UI
 
         public void Play()
         {
-            CharacterSelectionState.SelectedCharacter = GetSelectedCharacter().id;
+            CharacterDefinition selected = GetSelectedCharacter();
+            if (selected == null || selected.prefab == null)
+            {
+                Debug.LogWarning("Cannot start match because no playable character is configured.");
+                return;
+            }
+
+            CharacterSelectionState.SelectedCharacter = selected.id;
             SceneManager.LoadScene(gameSceneName);
         }
 

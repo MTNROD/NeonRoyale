@@ -35,6 +35,7 @@ namespace NeonRoyale.Bootstrap
 
         private void Start()
         {
+            roster = ResolveRoster();
             if (roster == null || roster.Characters == null || roster.Characters.Count == 0)
             {
                 return;
@@ -139,6 +140,17 @@ namespace NeonRoyale.Bootstrap
             }
 
             return roster.Characters[index % roster.Characters.Count];
+        }
+
+        private CharacterRoster ResolveRoster()
+        {
+#if UNITY_EDITOR
+            if (roster == null)
+            {
+                roster = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterRoster>("Assets/Data/CharacterRoster.asset");
+            }
+#endif
+            return roster;
         }
 
         private static void ConfigureAgent(NavMeshAgent agent, CharacterDefinition definition)

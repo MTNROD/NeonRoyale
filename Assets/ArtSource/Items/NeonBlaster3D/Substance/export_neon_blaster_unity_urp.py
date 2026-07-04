@@ -5,10 +5,7 @@ import substance_painter as sp
 from substance_painter import export, project, textureset
 
 
-ROOT = (
-    "C:/Users/mrodr/Documents/Codex/2026-06-30/ho/outputs/"
-    "NeonRoyale_UnityScaffold/Assets/ArtSource/Items/NeonBlaster3D/Substance"
-)
+ROOT = os.path.dirname(os.path.abspath(__file__))
 EXPORT_DIR = os.path.join(ROOT, "Exports", "UnityURP")
 SPP_PATH = os.path.join(ROOT, "NR_Item_NeonBlaster_BakePass.spp")
 RESULT_PATH = os.path.join(ROOT, "Exports", "UnityURP_export_result.json")

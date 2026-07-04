@@ -12,15 +12,38 @@ namespace NeonRoyale.Core
 
         public CharacterDefinition Get(CharacterId id)
         {
+            if (characters == null || characters.Length == 0)
+            {
+                return null;
+            }
+
             foreach (CharacterDefinition character in characters)
             {
-                if (character != null && character.id == id)
+                if (character != null && character.id == id && character.prefab != null)
                 {
                     return character;
                 }
             }
 
-            return characters != null && characters.Length > 0 ? characters[0] : null;
+            return GetFirstPlayable();
+        }
+
+        public CharacterDefinition GetFirstPlayable()
+        {
+            if (characters == null)
+            {
+                return null;
+            }
+
+            foreach (CharacterDefinition character in characters)
+            {
+                if (character != null && character.prefab != null)
+                {
+                    return character;
+                }
+            }
+
+            return null;
         }
     }
 }

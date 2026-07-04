@@ -21,7 +21,7 @@ namespace NeonRoyale.Bootstrap
 
         private void Start()
         {
-            CharacterDefinition selected = roster != null ? roster.Get(CharacterSelectionState.SelectedCharacter) : null;
+            CharacterDefinition selected = ResolveSelectedCharacter();
             if (selected == null || selected.prefab == null)
             {
                 Debug.LogWarning("No selected character prefab configured.");
@@ -100,5 +100,40 @@ namespace NeonRoyale.Bootstrap
             }
         }
 
+        private CharacterDefinition ResolveSelectedCharacter()
+        {
+            CharacterRoster activeRoster = ResolveRoster();
+            if (activeRoster == null)
+            {
+                Debug.LogWarning("No character roster configured for player spawn.");
+                return null;
+            }
+
+            CharacterDefinition selected = activeRoster.Get(CharacterSelectionState.SelectedCharacter);
+            if (selected != null && selected.prefab != null)
+            {
+                return selected;
+            }
+
+            CharacterDefinition fallback = activeRoster.GetFirstPlayable();
+            if (fallback != null)
+            {
+                CharacterSelectionState.SelectedCharacter = fallback.id;
+                Debug.LogWarning("Selected character was unavailable. Falling back to " + fallback.displayName + ".");
+            }
+
+            return fallback;
+        }
+
+        private CharacterRoster ResolveRoster()
+        {
+#if UNITY_EDITOR
+            if (roster == null)
+            {
+                roster = UnityEditor.AssetDatabase.LoadAssetAtPath<CharacterRoster>("Assets/Data/CharacterRoster.asset");
+            }
+#endif
+            return roster;
+        }
     }
 }

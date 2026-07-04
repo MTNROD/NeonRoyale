@@ -1,3 +1,4 @@
+using NeonRoyale.Core;
 using NeonRoyale.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,7 +23,7 @@ namespace NeonRoyale.UI
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (GameInput.PauseDown)
             {
                 TogglePause();
             }

@@ -38,6 +38,21 @@ Use a Unity URP/HDRP-style metallic roughness export preset if available. The au
 
 Recommended size: 2048 for gameplay, 4096 only for close marketing renders.
 
+## Recreate the Painter source
+
+If `NR_Item_NeonBlaster_BakePass.spp` is missing on a new machine, recreate it from the source mesh:
+
+1. Open Substance 3D Painter and create a new project.
+2. Use template `PBR - Metallic Roughness`.
+3. Select `NR_Item_NeonBlaster_Substance_Source.fbx` as the mesh.
+4. Set document resolution to `2048`.
+5. Keep material/texture set names unchanged.
+6. Save the project as `NR_Item_NeonBlaster_BakePass.spp` in this folder.
+7. Run `nr_neon_blaster_apply_base_plugin.py` to rebuild the base material layers.
+8. Export with `nr_neon_blaster_export_docmaps_v3_plugin.py` so Unity refreshes `Exports/UnityDocMaps`.
+
+The repository tracks `.spp` files through Git LFS, so the recreated source should be committed as an LFS asset.
+
 ## Paint pass notes
 
 - Keep emissive masks clean; Unity rarity scripts tint emissive materials by rarity.

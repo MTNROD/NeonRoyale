@@ -25,6 +25,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4243712404361444945}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -32,7 +33,6 @@ Transform:
   m_Children:
   - {fileID: 5337838753459122540}
   m_Father: {fileID: 0}
-  m_RootOrder: 14
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &58226420754080584
 SphereCollider:
@@ -66,7 +66,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 656d3b27763fc584095b6629c90a637d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.WeaponPickup
   projectilePrefab: {fileID: 5553812408683770212, guid: 44e36baeb84a52c418a90a61f861fc7a, type: 3}
   muzzleFlashPrefab: {fileID: 8033532319030436232, guid: 6ff85461b5e15474e81bea1df821311e, type: 3}
   rarity: 2
@@ -87,10 +87,6 @@ PrefabInstance:
     - target: {fileID: 5742293074054435154, guid: 31ca2bba7c86e2940a4c5118b621d23c, type: 3}
       propertyPath: m_Name
       value: Visual Root
-      objectReference: {fileID: 0}
-    - target: {fileID: 8533324623107351479, guid: 31ca2bba7c86e2940a4c5118b621d23c, type: 3}
-      propertyPath: m_RootOrder
-      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 8533324623107351479, guid: 31ca2bba7c86e2940a4c5118b621d23c, type: 3}
       propertyPath: m_LocalPosition.x
