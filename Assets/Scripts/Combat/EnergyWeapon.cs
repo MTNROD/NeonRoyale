@@ -66,6 +66,8 @@ namespace NeonRoyale.Combat
                 return;
             }
 
+            TryAutoReloadIfEmpty();
+
             if (GameInput.ReloadDown && !ShouldReserveReloadInputForLoot())
             {
                 TryReload();
@@ -113,12 +115,20 @@ namespace NeonRoyale.Combat
             int resolvedMultiplier = ResolveAffordableDamageMultiplier(damageMultiplier);
             if (!CanFire(resolvedMultiplier))
             {
-                if (!HasMagazineAmmo(GetAmmoCost(resolvedMultiplier)))
+                if (TryAutoReloadIfEmpty())
                 {
-                    PlayDryFireFeedback();
+                    resolvedMultiplier = ResolveAffordableDamageMultiplier(damageMultiplier);
                 }
 
-                return false;
+                if (!CanFire(resolvedMultiplier))
+                {
+                    if (!HasMagazineAmmo(GetAmmoCost(resolvedMultiplier)))
+                    {
+                        PlayDryFireFeedback();
+                    }
+
+                    return false;
+                }
             }
 
             Transform firePoint = muzzle != null ? muzzle : transform;
@@ -139,9 +149,12 @@ namespace NeonRoyale.Combat
             {
                 if (!HasMagazineAmmo())
                 {
-                    PlayDryFireFeedback();
-                    StopChargeAudio();
-                    return;
+                    if (!TryAutoReloadIfEmpty())
+                    {
+                        PlayDryFireFeedback();
+                        StopChargeAudio();
+                        return;
+                    }
                 }
 
                 isCharging = true;
@@ -183,12 +196,20 @@ namespace NeonRoyale.Combat
             int resolvedMultiplier = ResolveAffordableDamageMultiplier(damageMultiplier);
             if (!CanFire(resolvedMultiplier))
             {
-                if (!HasMagazineAmmo(GetAmmoCost(resolvedMultiplier)))
+                if (TryAutoReloadIfEmpty())
                 {
-                    PlayDryFireFeedback();
+                    resolvedMultiplier = ResolveAffordableDamageMultiplier(damageMultiplier);
                 }
 
-                return false;
+                if (!CanFire(resolvedMultiplier))
+                {
+                    if (!HasMagazineAmmo(GetAmmoCost(resolvedMultiplier)))
+                    {
+                        PlayDryFireFeedback();
+                    }
+
+                    return false;
+                }
             }
 
             Transform firePoint = muzzle != null ? muzzle : transform;
@@ -246,6 +267,7 @@ namespace NeonRoyale.Combat
             }
 
             Fired?.Invoke();
+            TryAutoReloadIfEmpty();
             return true;
         }
 
@@ -371,6 +393,22 @@ namespace NeonRoyale.Combat
             {
                 loadout.TryReload();
             }
+        }
+
+        private bool TryAutoReloadIfEmpty()
+        {
+            EnsureLoadout();
+            if (loadout == null
+                || !loadout.HasWeapon
+                || loadout.CurrentMagazineAmmo > 0
+                || loadout.ReserveAmmo <= 0)
+            {
+                return false;
+            }
+
+            isCharging = false;
+            StopChargeAudio();
+            return loadout.TryReload();
         }
 
         private void PlayLocalCameraFireImpulse(LootRarity rarity, int damageMultiplier)

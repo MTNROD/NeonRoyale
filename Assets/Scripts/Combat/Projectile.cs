@@ -12,6 +12,7 @@ namespace NeonRoyale.Combat
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
         [SerializeField] private float lifeTime = 3f;
+        [SerializeField] private float collisionRadius = 0.12f;
         [SerializeField] private GameObject impactEffectPrefab;
 
         private Vector3 velocity;
@@ -56,12 +57,78 @@ namespace NeonRoyale.Combat
 
         private void Update()
         {
-            transform.position += velocity * Time.deltaTime;
+            Vector3 previousPosition = transform.position;
+            Vector3 travel = velocity * Time.deltaTime;
+            if (travel.sqrMagnitude <= 0.000001f)
+            {
+                return;
+            }
+
+            if (TryResolveTravelImpact(previousPosition, travel))
+            {
+                return;
+            }
+
+            transform.position = previousPosition + travel;
         }
 
         private void OnTriggerEnter(Collider other)
         {
+            ResolveImpact(other, transform.position);
+        }
+
+        private bool TryResolveTravelImpact(Vector3 previousPosition, Vector3 travel)
+        {
+            Vector3 direction = travel.normalized;
+            float distance = travel.magnitude;
+            RaycastHit[] hits = Physics.SphereCastAll(
+                previousPosition,
+                Mathf.Max(0.01f, collisionRadius),
+                direction,
+                distance,
+                ~0,
+                QueryTriggerInteraction.Ignore);
+            if (hits == null || hits.Length == 0)
+            {
+                return false;
+            }
+
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits)
+            {
+                Collider hitCollider = hit.collider;
+                if (hitCollider == null || ShouldIgnoreCollider(hitCollider))
+                {
+                    continue;
+                }
+
+                transform.position = hit.point;
+                ResolveImpact(hitCollider, hit.point);
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool ShouldIgnoreCollider(Collider other)
+        {
+            if (other == null)
+            {
+                return true;
+            }
+
             if (owner != null && (other.gameObject == owner || other.transform.IsChildOf(owner.transform)))
+            {
+                return true;
+            }
+
+            Projectile otherProjectile = other.GetComponentInParent<Projectile>();
+            return otherProjectile != null && otherProjectile != this;
+        }
+
+        private void ResolveImpact(Collider other, Vector3 impactPosition)
+        {
+            if (other == null || ShouldIgnoreCollider(other))
             {
                 return;
             }
@@ -93,7 +160,7 @@ namespace NeonRoyale.Combat
                 Quaternion impactRotation = velocity.sqrMagnitude > 0.01f
                     ? Quaternion.LookRotation(-velocity.normalized)
                     : Quaternion.identity;
-                GameObject impact = Instantiate(impactEffectPrefab, transform.position, impactRotation);
+                GameObject impact = Instantiate(impactEffectPrefab, impactPosition, impactRotation);
                 ImpactEffect impactEffect = impact.GetComponent<ImpactEffect>();
                 if (impactEffect != null)
                 {
@@ -101,7 +168,7 @@ namespace NeonRoyale.Combat
                 }
             }
 
-            BlasterAudioFeedback.PlayImpactAt(transform.position, rarity, visualDamageMultiplier);
+            BlasterAudioFeedback.PlayImpactAt(impactPosition, rarity, visualDamageMultiplier);
             Destroy(gameObject);
         }
 

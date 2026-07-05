@@ -174,6 +174,7 @@ namespace NeonRoyale.EditorTools
             ApplyMaterial(projectileObject, material);
 
             SerializedObject serializedProjectile = new SerializedObject(projectile);
+            serializedProjectile.FindProperty("collisionRadius").floatValue = 0.12f;
             serializedProjectile.FindProperty("impactEffectPrefab").objectReferenceValue = impactEffectPrefab;
             serializedProjectile.ApplyModifiedPropertiesWithoutUndo();
 

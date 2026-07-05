@@ -27,7 +27,6 @@ namespace NeonRoyale.UI
         private SimpleHealth health;
         private SimpleHealth subscribedHealth;
         private WeaponLoadout loadout;
-        private EnergyWeapon energyWeapon;
         private PickupInteractor pickupInteractor;
         private GameObject hudRoot;
         private Text hotbarLabel;
@@ -84,7 +83,6 @@ namespace NeonRoyale.UI
             EnsureInventoryReference();
             EnsureHealthReference();
             loadout = GetComponent<WeaponLoadout>();
-            energyWeapon = GetComponent<EnergyWeapon>();
             pickupInteractor = GetComponent<PickupInteractor>();
             CreateHud();
             UpdateLabel();
@@ -101,7 +99,6 @@ namespace NeonRoyale.UI
             EnsureInventoryReference();
             EnsureHealthReference();
             EnsureLoadoutReference();
-            EnsureEnergyWeaponReference();
             if (health != null && !health.IsAlive && inventoryOpen)
             {
                 SetInventoryOpen(false);
@@ -174,7 +171,7 @@ namespace NeonRoyale.UI
             panelRect.anchorMax = new Vector2(1f, 0f);
             panelRect.pivot = new Vector2(1f, 0f);
             panelRect.anchoredPosition = new Vector2(-24f, 16f);
-            panelRect.sizeDelta = new Vector2(776f, 66f);
+            panelRect.sizeDelta = new Vector2(346f, 66f);
 
             GameObject weaponCard = new GameObject("Weapon Status Card");
             weaponCard.transform.SetParent(panel.transform, false);
@@ -182,22 +179,22 @@ namespace NeonRoyale.UI
             weaponCardImage.color = new Color(0.012f, 0.018f, 0.036f, 0.38f);
             weaponCardImage.raycastTarget = false;
             RectTransform weaponCardRect = weaponCardImage.rectTransform;
-            weaponCardRect.anchorMin = new Vector2(0f, 0.5f);
-            weaponCardRect.anchorMax = new Vector2(0f, 0.5f);
-            weaponCardRect.pivot = new Vector2(0f, 0.5f);
+            weaponCardRect.anchorMin = new Vector2(1f, 0.5f);
+            weaponCardRect.anchorMax = new Vector2(1f, 0.5f);
+            weaponCardRect.pivot = new Vector2(1f, 0.5f);
             weaponCardRect.anchoredPosition = Vector2.zero;
-            weaponCardRect.sizeDelta = new Vector2(512f, 56f);
+            weaponCardRect.sizeDelta = new Vector2(86f, 58f);
 
             GameObject weaponIconObject = new GameObject("Weapon Icon");
-            weaponIconObject.transform.SetParent(panel.transform, false);
+            weaponIconObject.transform.SetParent(weaponCard.transform, false);
             weaponIconBackground = weaponIconObject.AddComponent<Image>();
             weaponIconBackground.color = new Color(0f, 0.9f, 1f, 0.18f);
             RectTransform weaponIconRect = weaponIconBackground.rectTransform;
-            weaponIconRect.anchorMin = new Vector2(0f, 0.5f);
-            weaponIconRect.anchorMax = new Vector2(0f, 0.5f);
-            weaponIconRect.pivot = new Vector2(0f, 0.5f);
-            weaponIconRect.anchoredPosition = new Vector2(12f, 0f);
-            weaponIconRect.sizeDelta = new Vector2(46f, 46f);
+            weaponIconRect.anchorMin = new Vector2(0.5f, 0.58f);
+            weaponIconRect.anchorMax = new Vector2(0.5f, 0.58f);
+            weaponIconRect.pivot = new Vector2(0.5f, 0.5f);
+            weaponIconRect.anchoredPosition = new Vector2(0f, 4f);
+            weaponIconRect.sizeDelta = new Vector2(38f, 38f);
 
             GameObject weaponIconArtObject = new GameObject("Weapon Icon Art");
             weaponIconArtObject.transform.SetParent(weaponIconObject.transform, false);
@@ -210,25 +207,26 @@ namespace NeonRoyale.UI
             weaponIconArtRect.offsetMin = new Vector2(5f, 5f);
             weaponIconArtRect.offsetMax = new Vector2(-5f, -5f);
 
-            weaponIconFallback = CreateText(weaponIconObject.transform, "Weapon Icon Text", 13, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 46f));
+            weaponIconFallback = CreateText(weaponIconObject.transform, "Weapon Icon Text", 12, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
             weaponIconFallback.text = "NBL";
 
             GameObject labelObject = new GameObject("Hotbar Label");
-            labelObject.transform.SetParent(panel.transform, false);
+            labelObject.transform.SetParent(weaponCard.transform, false);
             hotbarLabel = labelObject.AddComponent<Text>();
             hotbarLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hotbarLabel.fontSize = 15;
-            hotbarLabel.alignment = TextAnchor.MiddleLeft;
+            hotbarLabel.fontSize = 13;
+            hotbarLabel.alignment = TextAnchor.LowerCenter;
             hotbarLabel.color = Color.white;
             hotbarLabel.raycastTarget = false;
-            hotbarLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            hotbarLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
             hotbarLabel.verticalOverflow = VerticalWrapMode.Truncate;
 
             RectTransform labelRect = hotbarLabel.rectTransform;
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = new Vector2(68f, 7f);
-            labelRect.offsetMax = new Vector2(-276f, -7f);
+            labelRect.anchorMin = new Vector2(0.5f, 0f);
+            labelRect.anchorMax = new Vector2(0.5f, 0f);
+            labelRect.pivot = new Vector2(0.5f, 0f);
+            labelRect.anchoredPosition = new Vector2(0f, 5f);
+            labelRect.sizeDelta = new Vector2(78f, 16f);
 
             CreateQuickSlotPanel(panel.transform);
             CreatePromptPanel();
@@ -244,7 +242,7 @@ namespace NeonRoyale.UI
             rowRect.anchorMin = new Vector2(1f, 0.5f);
             rowRect.anchorMax = new Vector2(1f, 0.5f);
             rowRect.pivot = new Vector2(1f, 0.5f);
-            rowRect.anchoredPosition = Vector2.zero;
+            rowRect.anchoredPosition = new Vector2(-106f, 0f);
             rowRect.sizeDelta = new Vector2(240f, 48f);
 
             GridLayoutGroup grid = row.AddComponent<GridLayoutGroup>();
@@ -304,12 +302,10 @@ namespace NeonRoyale.UI
             EnsureInventoryReference();
             EnsureLoadoutReference();
 
-            int slots = GetUsedBackpackSlots();
-            int maxSlots = inventory != null ? inventory.BackpackSlots : 0;
             bool hasWeapon = loadout != null && loadout.HasWeapon;
             string label = hasWeapon
-                ? BuildWeaponLabel(loadout.CurrentStats, slots, maxSlots)
-                : "Sin arma\nMochila " + slots + "/" + maxSlots + "   TAB/I/Y";
+                ? BuildWeaponLabel()
+                : "--";
             UpdateWeaponIcon(hasWeapon);
             if (label != lastHotbarText)
             {
@@ -318,19 +314,11 @@ namespace NeonRoyale.UI
             }
         }
 
-        private string BuildWeaponLabel(NeonBlasterStats stats, int slots, int maxSlots)
+        private string BuildWeaponLabel()
         {
-            string ammo = loadout != null ? loadout.CurrentMagazineAmmo + "/" + loadout.ReserveAmmo : stats.MagazineSize + "/0";
-            string title = LootRarityStyle.GetDisplayName(stats.Rarity) + " " + stats.DisplayName;
-            string detail = ammo + "   DMG " + Mathf.RoundToInt(stats.Damage) + "   Mochila " + slots + "/" + maxSlots;
-
-            EnsureEnergyWeaponReference();
-            if (energyWeapon != null && stats.ChargedShotEnabled && energyWeapon.IsCharging)
-            {
-                detail += "   CARGA x" + energyWeapon.CurrentChargedDamageMultiplier;
-            }
-
-            return title + "\n" + detail + "   TAB/I/Y";
+            return loadout != null
+                ? loadout.CurrentMagazineAmmo + "/" + loadout.ReserveAmmo
+                : "--";
         }
 
         private void UpdateWeaponIcon(bool hasWeapon)
@@ -563,7 +551,7 @@ namespace NeonRoyale.UI
 
             if (inventoryHeader != null)
             {
-                inventoryHeader.text = "Slots " + GetUsedBackpackSlots() + " / " + inventory.BackpackSlots;
+                inventoryHeader.text = "Items " + GetUsedBackpackSlots() + " / " + inventory.BackpackSlots;
             }
 
             if (!inventoryDirty)
@@ -578,11 +566,6 @@ namespace NeonRoyale.UI
             visibleUtilityStacks.Clear();
             utilityCardButtons.Clear();
             ClearItemCards();
-
-            if (loadout != null && loadout.HasWeapon)
-            {
-                CreateWeaponCard(loadout.CurrentStats);
-            }
 
             if (loadout != null && loadout.HasReserveAmmo)
             {
@@ -605,45 +588,6 @@ namespace NeonRoyale.UI
             SyncSelectedUtilityStackIndex();
             FocusSelectedUtilityButton();
             UpdateSelectedItemPanel();
-        }
-
-        private void CreateWeaponCard(NeonBlasterStats stats)
-        {
-            GameObject card = CreateBaseCard(stats.DisplayName + " " + stats.Rarity + " Card", LootRarityStyle.GetColor(stats.Rarity), false);
-            Transform cardTransform = card.transform;
-            Color rarityColor = LootRarityStyle.GetColor(stats.Rarity);
-
-            Image iconBackground = CreateCardIcon(cardTransform, "Weapon Icon", rarityColor);
-
-            GameObject iconArtObject = new GameObject("Weapon Icon Art");
-            iconArtObject.transform.SetParent(iconBackground.transform, false);
-            Image iconArt = iconArtObject.AddComponent<Image>();
-            iconArt.sprite = stats.IconSprite;
-            iconArt.color = Color.white;
-            iconArt.preserveAspect = true;
-            iconArt.raycastTarget = false;
-            RectTransform iconArtRect = iconArt.rectTransform;
-            iconArtRect.anchorMin = Vector2.zero;
-            iconArtRect.anchorMax = Vector2.one;
-            iconArtRect.offsetMin = new Vector2(4f, 4f);
-            iconArtRect.offsetMax = new Vector2(-4f, -4f);
-
-            Text icon = CreateText(iconBackground.transform, "Icon Text", 15, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44f, 44f));
-            icon.text = iconArt.sprite == null ? stats.IconCode : string.Empty;
-            icon.color = rarityColor;
-
-            Text name = CreateText(cardTransform, "Weapon Name", 15, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(62f, -20f), new Vector2(86f, 22f));
-            name.text = stats.DisplayName;
-            name.color = Color.white;
-
-            Text rarityLabel = CreateText(cardTransform, "Rarity Label", 11, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(62f, -43f), new Vector2(86f, 20f));
-            rarityLabel.text = LootRarityStyle.GetDisplayName(stats.Rarity);
-            rarityLabel.color = rarityColor;
-
-            Text statLabel = CreateText(cardTransform, "Weapon Stats", 13, TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(48f, 42f));
-            string ammo = loadout != null ? loadout.CurrentMagazineAmmo + "/" + loadout.ReserveAmmo : stats.MagazineSize + "/0";
-            statLabel.text = ammo + "\nDMG " + Mathf.RoundToInt(stats.Damage);
-            statLabel.color = Color.white;
         }
 
         private void CreateAmmoCard()
@@ -1564,14 +1508,6 @@ namespace NeonRoyale.UI
             {
                 loadout = GetComponent<WeaponLoadout>();
                 inventoryDirty = true;
-            }
-        }
-
-        private void EnsureEnergyWeaponReference()
-        {
-            if (energyWeapon == null)
-            {
-                energyWeapon = GetComponent<EnergyWeapon>();
             }
         }
 

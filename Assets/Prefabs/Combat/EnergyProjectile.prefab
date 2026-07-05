@@ -128,6 +128,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.Projectile
   lifeTime: 3
+  collisionRadius: 0.12
   impactEffectPrefab: {fileID: 1192477046539247735, guid: 7457e20d9c58a3541ad1f5ee0ca11cea, type: 3}
 --- !u!96 &6369914433057358772
 TrailRenderer:
