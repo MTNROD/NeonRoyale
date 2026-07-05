@@ -1,6 +1,12 @@
 {
   "dependencies": {
     "com.unity.ai.navigation": "2.0.13",
+    "com.unity.feature.2d": "2.0.2",
+    "com.unity.feature.characters-animation": "1.0.0",
+    "com.unity.feature.gameplay-storytelling": "1.0.0",
+    "com.unity.feature.mobile": "1.0.0",
+    "com.unity.feature.worldbuilding": "1.0.1",
+    "com.unity.inputsystem": "1.19.0",
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.ugui": "2.5.0",
     "com.unity.modules.accessibility": "1.0.0",

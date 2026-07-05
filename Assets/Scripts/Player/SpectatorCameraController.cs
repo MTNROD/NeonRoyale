@@ -57,7 +57,7 @@ namespace NeonRoyale.Player
         {
             if (cameraRig == null)
             {
-                cameraRig = FindObjectOfType<ThirdPersonCameraRig>();
+                cameraRig = FindAnyObjectByType<ThirdPersonCameraRig>();
             }
 
             if (cameraRig != null && currentTarget != null)

@@ -136,6 +136,13 @@ namespace NeonRoyale.Combat
                 prefabRarityVisual.SetRarity(lootRarity);
             }
 
+            if (usingPrefabVisual)
+            {
+                appliedRarity = lootRarity;
+                hasAppliedRarity = true;
+                return;
+            }
+
             for (int i = 0; i < modelRenderers.Length; i++)
             {
                 Renderer renderer = modelRenderers[i];

@@ -14,10 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 2
   displayName: Hipopotamo
-  shortDescription: Grande, pesado y divertido.
+  shortDescription: 'Tanque fiestero: fuerza, resistencia y presion frontal.'
+  faunaClass: 0
+  abilityRole: 2
+  abilitySummary: 'Pasiva: recibe 6% menos dano de combate.'
   prefab: {fileID: 8500604780595037648, guid: d3273e74e47e87943930037ec66f8da4, type: 3}
   primaryNeonColor: {r: 1, g: 0.88, b: 0.1, a: 1}
   secondaryNeonColor: {r: 0.44, g: 0.32, b: 0.68, a: 1}
-  maxHealth: 125
-  moveSpeed: 5.3
-  sprintSpeed: 7.6
+  maxHealth: 135
+  moveSpeed: 5.15
+  sprintSpeed: 7.4

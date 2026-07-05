@@ -22,11 +22,18 @@ namespace NeonRoyale.Player
         [SerializeField] private float cameraCollisionRadius = 0.28f;
         [SerializeField] private float cameraCollisionPadding = 0.18f;
         [SerializeField] private float minCameraDistance = 1.15f;
+        [SerializeField] private float weaponShakePosition = 0.075f;
+        [SerializeField] private float weaponShakeRotation = 1.35f;
 
         private Camera rigCamera;
         private ThirdPersonMotor targetMotor;
         private float yaw;
         private float pitch = 18f;
+        private float shakeStartTime;
+        private float shakeEndTime;
+        private float shakeDuration = 0.1f;
+        private float shakeAmplitude;
+        private float shakeSeed;
 
         private void Awake()
         {
@@ -56,8 +63,11 @@ namespace NeonRoyale.Player
             Vector3 resolvedPosition = ResolveCameraCollision(pivot, desiredPosition);
             bool hasCollision = (resolvedPosition - desiredPosition).sqrMagnitude > 0.001f;
             float positionBlend = hasCollision ? 1f : followSmooth * Time.deltaTime;
-            transform.position = Vector3.Lerp(transform.position, resolvedPosition, positionBlend);
-            transform.rotation = Quaternion.Slerp(transform.rotation, rotation, rotationSmooth * Time.deltaTime);
+            EvaluateWeaponShake(out Vector3 shakeOffset, out Vector3 shakeEuler);
+            Vector3 cameraPosition = resolvedPosition + rotation * shakeOffset;
+            Quaternion cameraRotation = rotation * Quaternion.Euler(shakeEuler);
+            transform.position = Vector3.Lerp(transform.position, cameraPosition, positionBlend);
+            transform.rotation = Quaternion.Slerp(transform.rotation, cameraRotation, rotationSmooth * Time.deltaTime);
 
             if (rigCamera != null)
             {
@@ -112,6 +122,15 @@ namespace NeonRoyale.Player
             }
         }
 
+        public void AddWeaponImpulse(float amplitude, float duration)
+        {
+            shakeAmplitude = Mathf.Clamp(Mathf.Max(shakeAmplitude * 0.55f, amplitude), 0f, 1.2f);
+            shakeDuration = Mathf.Clamp(duration, 0.04f, 0.28f);
+            shakeStartTime = Time.time;
+            shakeEndTime = Time.time + shakeDuration;
+            shakeSeed = UnityEngine.Random.Range(0.2f, 42f);
+        }
+
         private Vector2 ReadLookInput()
         {
             if (GameplayCursorLock.IsGameplayInputBlocked)
@@ -125,6 +144,25 @@ namespace NeonRoyale.Player
             Vector2 stick = GameInput.ReadLookStick();
 
             return new Vector2(mouseX, mouseY) + stick * (stickSensitivity * Time.deltaTime);
+        }
+
+        private void EvaluateWeaponShake(out Vector3 offset, out Vector3 euler)
+        {
+            offset = Vector3.zero;
+            euler = Vector3.zero;
+            if (Time.time >= shakeEndTime || shakeAmplitude <= 0.001f)
+            {
+                return;
+            }
+
+            float normalized = Mathf.Clamp01((Time.time - shakeStartTime) / Mathf.Max(0.01f, shakeDuration));
+            float envelope = Mathf.Pow(1f - normalized, 2f) * shakeAmplitude;
+            float noiseTime = Time.time * 41f;
+            float x = Mathf.PerlinNoise(shakeSeed, noiseTime) * 2f - 1f;
+            float y = Mathf.PerlinNoise(shakeSeed + 7.7f, noiseTime * 0.92f) * 2f - 1f;
+            float roll = Mathf.PerlinNoise(shakeSeed + 13.1f, noiseTime * 0.8f) * 2f - 1f;
+            offset = new Vector3(x * weaponShakePosition, y * weaponShakePosition * 0.72f, 0f) * envelope;
+            euler = new Vector3(-Mathf.Abs(y) * weaponShakeRotation * 0.42f, x * weaponShakeRotation * 0.28f, roll * weaponShakeRotation) * envelope;
         }
     }
 }

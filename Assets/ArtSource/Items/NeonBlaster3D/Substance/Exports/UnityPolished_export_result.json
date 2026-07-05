@@ -1,0 +1,66 @@
+{
+  "status": "success",
+  "texture_count": 7,
+  "textures": [
+    {
+      "texture_set": "NR_BLS_DarkGunmetal",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_DarkGunmetal_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_DarkGunmetal_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_DarkGunmetal_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_DarkGunmetal_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_DarkGunmetal_MetallicGloss.png"
+    },
+    {
+      "texture_set": "NR_BLS_GraphitePanels",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_GraphitePanels_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_GraphitePanels_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_GraphitePanels_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_GraphitePanels_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_GraphitePanels_MetallicGloss.png"
+    },
+    {
+      "texture_set": "NR_BLS_CutEdgeSteel",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_CutEdgeSteel_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_CutEdgeSteel_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_CutEdgeSteel_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_CutEdgeSteel_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_CutEdgeSteel_MetallicGloss.png"
+    },
+    {
+      "texture_set": "NR_BLS_RibbedGripRubber",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_RibbedGripRubber_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_RibbedGripRubber_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_RibbedGripRubber_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_RibbedGripRubber_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_RibbedGripRubber_MetallicGloss.png"
+    },
+    {
+      "texture_set": "NR_BLS_EnergyGlass_Magenta",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_EnergyGlass_Magenta_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_EnergyGlass_Magenta_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_EnergyGlass_Magenta_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_EnergyGlass_Magenta_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_EnergyGlass_Magenta_MetallicGloss.png",
+      "emission": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_EnergyGlass_Magenta_EmissionMask.png"
+    },
+    {
+      "texture_set": "NR_BLS_Emission_Cyan",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_Emission_Cyan_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Cyan_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Cyan_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Cyan_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Cyan_MetallicGloss.png",
+      "emission": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Cyan_EmissionMask.png"
+    },
+    {
+      "texture_set": "NR_BLS_Emission_Magenta",
+      "visible": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolished\\NR_BLS_Emission_Magenta_2D_View.png",
+      "height": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Magenta_Height.png",
+      "normal": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Magenta_Normal_OpenGL.png",
+      "ao": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Magenta_Mixed_AO.png",
+      "metallic_gloss": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Magenta_MetallicGloss.png",
+      "emission": "C:\\Users\\mrodr\\Documents\\GitHub\\NeonRoyale\\Assets\\ArtSource\\Items\\NeonBlaster3D\\Substance\\Exports\\UnityPolishedDocMaps\\NR_BLS_Emission_Magenta_EmissionMask.png"
+    }
+  ],
+  "missing": []
+}

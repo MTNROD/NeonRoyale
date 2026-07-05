@@ -26,6 +26,9 @@ namespace NeonRoyale.Combat
         private bool isCharging;
         private float chargeStartTime;
         private WeaponLoadout loadout;
+        private BlasterAudioFeedback audioFeedback;
+        private float nextDryFireFeedbackTime;
+        private int lastAnnouncedChargeMultiplier = 1;
 
         public Projectile ProjectilePrefab => projectilePrefab;
         public Transform Muzzle => muzzle;
@@ -36,6 +39,10 @@ namespace NeonRoyale.Combat
         public bool IsCharging => isCharging;
         public float CurrentChargeSeconds => isCharging ? Mathf.Clamp(Time.time - chargeStartTime, 0f, 3f) : 0f;
         public int CurrentChargedDamageMultiplier => CurrentStats.GetAffordableChargedDamageMultiplier(CurrentChargeSeconds, CurrentMagazineAmmo);
+        public LootRarity LastFireRarity { get; private set; } = LootRarity.Common;
+        public int LastFireDamageMultiplier { get; private set; } = 1;
+        public int LastFireAmmoCost { get; private set; } = 1;
+        public float LastFireTime { get; private set; }
         public int CurrentMagazineAmmo
         {
             get
@@ -55,6 +62,7 @@ namespace NeonRoyale.Combat
             if (GameplayCursorLock.IsGameplayInputBlocked)
             {
                 isCharging = false;
+                StopChargeAudio();
                 return;
             }
 
@@ -105,6 +113,11 @@ namespace NeonRoyale.Combat
             int resolvedMultiplier = ResolveAffordableDamageMultiplier(damageMultiplier);
             if (!CanFire(resolvedMultiplier))
             {
+                if (!HasMagazineAmmo(GetAmmoCost(resolvedMultiplier)))
+                {
+                    PlayDryFireFeedback();
+                }
+
                 return false;
             }
 
@@ -126,11 +139,30 @@ namespace NeonRoyale.Combat
             {
                 if (!HasMagazineAmmo())
                 {
+                    PlayDryFireFeedback();
+                    StopChargeAudio();
                     return;
                 }
 
                 isCharging = true;
                 chargeStartTime = Time.time;
+                lastAnnouncedChargeMultiplier = 1;
+            }
+
+            if (isCharging)
+            {
+                int currentMultiplier = CurrentChargedDamageMultiplier;
+                EnsureAudioFeedback();
+                if (audioFeedback != null)
+                {
+                    audioFeedback.SetChargeState(true, CurrentStats.Rarity, CurrentChargeSeconds, currentMultiplier);
+                    if (currentMultiplier >= 4 && currentMultiplier != lastAnnouncedChargeMultiplier)
+                    {
+                        lastAnnouncedChargeMultiplier = currentMultiplier;
+                        audioFeedback.PlayChargeTierReady(CurrentStats.Rarity, currentMultiplier);
+                        PlayLocalChargeTierImpulse(currentMultiplier);
+                    }
+                }
             }
 
             if (!isCharging || !GameInput.FireUp)
@@ -141,6 +173,8 @@ namespace NeonRoyale.Combat
             float chargeSeconds = Time.time - chargeStartTime;
             int damageMultiplier = ResolveAffordableDamageMultiplier(stats.GetChargedDamageMultiplier(chargeSeconds));
             isCharging = false;
+            lastAnnouncedChargeMultiplier = 1;
+            StopChargeAudio();
             TryFireFromCamera(damageMultiplier);
         }
 
@@ -149,6 +183,11 @@ namespace NeonRoyale.Combat
             int resolvedMultiplier = ResolveAffordableDamageMultiplier(damageMultiplier);
             if (!CanFire(resolvedMultiplier))
             {
+                if (!HasMagazineAmmo(GetAmmoCost(resolvedMultiplier)))
+                {
+                    PlayDryFireFeedback();
+                }
+
                 return false;
             }
 
@@ -172,6 +211,7 @@ namespace NeonRoyale.Combat
             int ammoCost = GetAmmoCost(damageMultiplier);
             if (!TryConsumeAmmo(ammoCost))
             {
+                PlayDryFireFeedback();
                 return false;
             }
 
@@ -179,15 +219,60 @@ namespace NeonRoyale.Combat
             fireDirection.Normalize();
             Quaternion fireRotation = Quaternion.LookRotation(fireDirection);
             Projectile projectile = Instantiate(projectilePrefab, firePoint.position, fireRotation);
-            projectile.Launch(fireDirection, projectileSpeed, damage * Mathf.Max(1, damageMultiplier), gameObject);
+            int visualMultiplier = Mathf.Max(1, damageMultiplier);
+            LootRarity visualRarity = CurrentStats.Rarity;
+            LastFireRarity = visualRarity;
+            LastFireDamageMultiplier = visualMultiplier;
+            LastFireAmmoCost = ammoCost;
+            LastFireTime = Time.time;
+            projectile.ConfigureVisuals(visualRarity, visualMultiplier);
+            projectile.Launch(fireDirection, projectileSpeed, damage * visualMultiplier, gameObject);
+            EnsureAudioFeedback();
+            if (audioFeedback != null)
+            {
+                audioFeedback.PlayFire(visualRarity, visualMultiplier);
+            }
+
+            PlayLocalCameraFireImpulse(visualRarity, visualMultiplier);
 
             if (muzzleFlashPrefab != null)
             {
-                Instantiate(muzzleFlashPrefab, firePoint.position, fireRotation);
+                GameObject muzzleFlash = Instantiate(muzzleFlashPrefab, firePoint.position, fireRotation);
+                MuzzleFlash flashVisual = muzzleFlash.GetComponent<MuzzleFlash>();
+                if (flashVisual != null)
+                {
+                    flashVisual.Configure(visualRarity, visualMultiplier);
+                }
             }
 
             Fired?.Invoke();
             return true;
+        }
+
+        private void PlayDryFireFeedback()
+        {
+            if (GetComponent<LocalPlayerMarker>() == null || Time.time < nextDryFireFeedbackTime)
+            {
+                return;
+            }
+
+            nextDryFireFeedbackTime = Time.time + 0.24f;
+            EnsureAudioFeedback();
+            if (audioFeedback != null)
+            {
+                audioFeedback.PlayDryFire(CurrentStats.Rarity);
+            }
+
+            ThirdPersonCameraRig cameraRig = ResolveLocalCameraRig();
+            if (cameraRig != null)
+            {
+                cameraRig.AddWeaponImpulse(0.16f, 0.08f);
+            }
+        }
+
+        private void OnDisable()
+        {
+            StopChargeAudio();
         }
 
         private void EnsureLoadout()
@@ -195,6 +280,28 @@ namespace NeonRoyale.Combat
             if (loadout == null)
             {
                 loadout = GetComponent<WeaponLoadout>();
+            }
+        }
+
+        private void EnsureAudioFeedback()
+        {
+            if (audioFeedback == null)
+            {
+                audioFeedback = BlasterAudioFeedback.Ensure(gameObject);
+            }
+        }
+
+        private void StopChargeAudio()
+        {
+            lastAnnouncedChargeMultiplier = 1;
+            if (audioFeedback == null)
+            {
+                audioFeedback = GetComponent<BlasterAudioFeedback>();
+            }
+
+            if (audioFeedback != null)
+            {
+                audioFeedback.SetChargeState(false, CurrentStats.Rarity, 0f, 1);
             }
         }
 
@@ -266,6 +373,62 @@ namespace NeonRoyale.Combat
             }
         }
 
+        private void PlayLocalCameraFireImpulse(LootRarity rarity, int damageMultiplier)
+        {
+            if (GetComponent<LocalPlayerMarker>() == null)
+            {
+                return;
+            }
+
+            ThirdPersonCameraRig cameraRig = ResolveLocalCameraRig();
+            if (cameraRig == null)
+            {
+                return;
+            }
+
+            float charge = Mathf.Clamp01((Mathf.Max(1, damageMultiplier) - 1f) / 11f);
+            float rarityWeight = GetRarityFeedbackWeight(rarity);
+            cameraRig.AddWeaponImpulse(Mathf.Lerp(0.18f + rarityWeight * 0.05f, 0.62f, charge), Mathf.Lerp(0.08f, 0.16f, charge));
+        }
+
+        private void PlayLocalChargeTierImpulse(int damageMultiplier)
+        {
+            if (GetComponent<LocalPlayerMarker>() == null)
+            {
+                return;
+            }
+
+            ThirdPersonCameraRig cameraRig = ResolveLocalCameraRig();
+            if (cameraRig == null)
+            {
+                return;
+            }
+
+            float charge = Mathf.Clamp01((Mathf.Max(1, damageMultiplier) - 1f) / 11f);
+            cameraRig.AddWeaponImpulse(Mathf.Lerp(0.08f, 0.22f, charge), 0.075f);
+        }
+
+        private static ThirdPersonCameraRig ResolveLocalCameraRig()
+        {
+            Camera mainCamera = Camera.main;
+            return mainCamera != null ? mainCamera.GetComponent<ThirdPersonCameraRig>() : null;
+        }
+
+        private static float GetRarityFeedbackWeight(LootRarity rarity)
+        {
+            switch (rarity)
+            {
+                case LootRarity.Legendary:
+                    return 1f;
+                case LootRarity.Epic:
+                    return 0.72f;
+                case LootRarity.Rare:
+                    return 0.46f;
+                default:
+                    return 0.24f;
+            }
+        }
+
         private bool ShouldReserveReloadInputForLoot()
         {
             PickupInteractor pickupInteractor = GetComponent<PickupInteractor>();
@@ -300,6 +463,14 @@ namespace NeonRoyale.Combat
             bool isAiming = motor != null && motor.IsAiming;
             direction = ClampDirectionToWeaponArc(direction, isAiming ? maxAimedAngleFromForward : maxHipFireAngleFromForward);
             float spread = isAiming ? aimedSpreadDegrees : hipFireSpreadDegrees;
+            CharacterGameplayProfile profile = GetComponent<CharacterGameplayProfile>();
+            if (profile != null)
+            {
+                CharacterController controller = GetComponent<CharacterController>();
+                bool isMoving = controller != null && controller.velocity.sqrMagnitude > 0.18f;
+                spread *= profile.ResolveAimSpreadMultiplier(isAiming, isMoving);
+            }
+
             return ApplySpread(direction, spread);
         }
 

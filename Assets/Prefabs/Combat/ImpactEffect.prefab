@@ -107,6 +107,10 @@ MonoBehaviour:
   lifetime: 0.28
   startScale: 0.2
   endScale: 1.7
+  sparkCount: 10
+  sparkDistance: 0.72
+  sparkWidth: 0.024
+  ringThickness: 0.055
 --- !u!108 &4457140776843473909
 Light:
   m_ObjectHideFlags: 0

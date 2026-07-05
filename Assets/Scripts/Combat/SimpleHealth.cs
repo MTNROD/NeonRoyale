@@ -10,6 +10,7 @@ namespace NeonRoyale.Combat
         public event Action<SimpleHealth> Eliminated;
         public event Action<SimpleHealth> HealthChanged;
         public event Action<SimpleHealth, float> Damaged;
+        public event Action<SimpleHealth, float, SimpleHealth> DamagedDetailed;
 
         public float CurrentHealth { get; private set; }
         public float MaxHealth => maxHealth;
@@ -49,14 +50,19 @@ namespace NeonRoyale.Combat
 
         public void TakeDamage(float amount)
         {
-            TakeDamage(amount, null);
+            ApplyDamage(amount, null);
         }
 
         public void TakeDamage(float amount, GameObject damageSource)
         {
+            ApplyDamage(amount, damageSource);
+        }
+
+        public float ApplyDamage(float amount, GameObject damageSource)
+        {
             if (!IsAlive)
             {
-                return;
+                return 0f;
             }
 
             float appliedDamage = Mathf.Max(0f, amount);
@@ -66,17 +72,28 @@ namespace NeonRoyale.Combat
                 appliedDamage *= statusEffects.IncomingDamageMultiplier;
             }
 
+            CharacterGameplayProfile gameplayProfile = GetComponent<CharacterGameplayProfile>();
+            if (gameplayProfile != null)
+            {
+                appliedDamage *= gameplayProfile.ResolveIncomingDamageMultiplier(damageSource);
+            }
+
             if (appliedDamage <= 0f)
             {
-                return;
+                return 0f;
             }
 
             if (damageSource != null)
             {
                 LastDamageDealer = damageSource.GetComponentInParent<SimpleHealth>();
             }
+            else
+            {
+                LastDamageDealer = null;
+            }
 
             CurrentHealth = Mathf.Max(0f, CurrentHealth - appliedDamage);
+            DamagedDetailed?.Invoke(this, appliedDamage, LastDamageDealer);
             Damaged?.Invoke(this, appliedDamage);
             HealthChanged?.Invoke(this);
             if (CurrentHealth <= 0f)
@@ -84,6 +101,8 @@ namespace NeonRoyale.Combat
                 Eliminated?.Invoke(this);
                 gameObject.SetActive(false);
             }
+
+            return appliedDamage;
         }
     }
 }

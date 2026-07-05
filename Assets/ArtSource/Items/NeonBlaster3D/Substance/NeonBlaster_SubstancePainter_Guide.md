@@ -53,6 +53,23 @@ If `NR_Item_NeonBlaster_BakePass.spp` is missing on a new machine, recreate it f
 
 The repository tracks `.spp` files through Git LFS, so the recreated source should be committed as an LFS asset.
 
+## Neon Royale Painter plugin
+
+The Painter plugin is installed in:
+
+- `C:/Users/mrodr/Documents/Adobe/Adobe Substance 3D Painter/python/plugins/nr_neon_royale_blaster_tools.py`
+- `C:/Users/mrodr/Documents/Adobe/Adobe Substance 3D Painter/python/startup/nr_neon_royale_startup.py`
+
+When Substance 3D Painter opens, use the `Neon Royale` menu:
+
+- `Open Neon Blaster Project`: opens the current `.spp`.
+- `Recreate Neon Blaster V2 Project`: backs up the old `.spp`, creates a new project from `NR_Item_NeonBlaster_Substance_Source.fbx`, reapplies the base material pass and saves it.
+- `Apply Neon Blaster Base Materials`: reapplies the base PBR layers to all texture sets.
+- `Export Neon Blaster Unity DocMaps`: exports document-channel maps for Unity normals/AO/height.
+- `Export Neon Blaster Unity URP`: exports visible URP preview maps that Unity uses for the base colors.
+
+Use `Recreate Neon Blaster V2 Project` after procedural mesh changes so Painter bakes against the latest geometry.
+
 ## Paint pass notes
 
 - Keep emissive masks clean; Unity rarity scripts tint emissive materials by rarity.

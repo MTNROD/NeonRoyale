@@ -29,7 +29,7 @@ namespace NeonRoyale.Game
             transform.position = new Vector3(transform.position.x, visualYPosition, transform.position.z);
             transform.localScale = new Vector3(CurrentRadius * 2f, visualHeight, CurrentRadius * 2f);
 
-            SimpleHealth[] players = FindObjectsOfType<SimpleHealth>();
+            SimpleHealth[] players = FindObjectsByType<SimpleHealth>();
             foreach (SimpleHealth player in players)
             {
                 float distance = Vector3.Distance(transform.position, player.transform.position);

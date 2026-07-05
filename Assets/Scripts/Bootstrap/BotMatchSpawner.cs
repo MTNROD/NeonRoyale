@@ -62,6 +62,7 @@ namespace NeonRoyale.Bootstrap
 
                 GameObject bot = Instantiate(definition.prefab, position, Quaternion.identity);
                 bot.name = "Bot_" + definition.displayName;
+                ConfigureGameplayProfile(bot, definition);
 
                 ThirdPersonMotor motor = bot.GetComponent<ThirdPersonMotor>();
                 if (motor != null)
@@ -166,6 +167,17 @@ namespace NeonRoyale.Bootstrap
             agent.autoTraverseOffMeshLink = true;
             agent.updateRotation = false;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+        }
+
+        private static void ConfigureGameplayProfile(GameObject bot, CharacterDefinition definition)
+        {
+            CharacterGameplayProfile profile = bot.GetComponent<CharacterGameplayProfile>();
+            if (profile == null)
+            {
+                profile = bot.AddComponent<CharacterGameplayProfile>();
+            }
+
+            profile.Configure(definition);
         }
     }
 }

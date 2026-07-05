@@ -96,6 +96,7 @@ namespace NeonRoyale.Combat
                 return false;
             }
 
+            bool isLocalCollector = collector.GetComponentInParent<LocalPlayerMarker>() != null;
             SimpleHealth health = collector.GetComponentInParent<SimpleHealth>();
             if (health == null || !health.IsAlive)
             {
@@ -103,24 +104,51 @@ namespace NeonRoyale.Combat
             }
 
             WeaponLoadout loadout = health.GetComponent<WeaponLoadout>();
-            if (loadout == null || !loadout.CanAddReserveAmmo)
+            if (loadout == null)
             {
+                RaiseAmmoFeedback(isLocalCollector, false, "SIN MOCHILA", 0, Amount, 0, BlasterAmmoDefinition.MaxReserveAmmo);
+                return false;
+            }
+
+            if (!loadout.CanAddReserveAmmo)
+            {
+                RaiseAmmoFeedback(isLocalCollector, false, "MOCHILA LLENA", 0, Amount, loadout.ReserveAmmo, loadout.MaxReserveAmmo);
                 return false;
             }
 
             int accepted = loadout.AddReserveAmmo(Amount);
             if (accepted <= 0)
             {
+                RaiseAmmoFeedback(isLocalCollector, false, "MOCHILA LLENA", 0, Amount, loadout.ReserveAmmo, loadout.MaxReserveAmmo);
                 return false;
             }
 
             currentAmount -= accepted;
+            RaiseAmmoFeedback(isLocalCollector, true, "MUNICION +" + accepted, accepted, Mathf.Max(0, currentAmount), loadout.ReserveAmmo, loadout.MaxReserveAmmo);
+            BlasterAudioFeedback.PlayAmmoPickupAt(transform.position);
             if (currentAmount <= 0)
             {
                 StartCoroutine(Respawn());
             }
 
             return true;
+        }
+
+        private static void RaiseAmmoFeedback(
+            bool isLocalCollector,
+            bool success,
+            string message,
+            int accepted,
+            int stackRemaining,
+            int reserveAmmo,
+            int maxReserveAmmo)
+        {
+            if (!isLocalCollector)
+            {
+                return;
+            }
+
+            CombatFeedbackEvents.RaiseAmmoPickedUp(success, message, accepted, stackRemaining, reserveAmmo, maxReserveAmmo);
         }
 
         private IEnumerator Respawn()

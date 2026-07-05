@@ -60,12 +60,12 @@ namespace NeonRoyale.EditorTools
             Projectile projectile = CreateProjectilePrefab(cyan, impactEffect);
             CharacterDefinition[] characters =
             {
-                CreateCharacter("Panda", CharacterId.Panda, "Fuerte, tranquilo y carismatico.", white, cyan, projectile, muzzleFlash, 100f, 6f, 9f),
-                CreateCharacter("Mapache", CharacterId.Raccoon, "Agil, urbano y astuto.", gray, magenta, projectile, muzzleFlash, 90f, 6.8f, 10f),
-                CreateCharacter("Hipopotamo", CharacterId.Hippo, "Grande, pesado y divertido.", violet, yellow, projectile, muzzleFlash, 125f, 5.3f, 7.6f),
-                CreateCharacter("Aguila", CharacterId.Eagle, "Veloz, elegante y precisa.", yellow, cyan, projectile, muzzleFlash, 85f, 7f, 10.5f),
-                CreateCharacter("Tiburon", CharacterId.Shark, "Agresivo, deportivo y atrevido.", blue, magenta, projectile, muzzleFlash, 105f, 6.3f, 9.4f),
-                CreateCharacter("Tortuga", CharacterId.Turtle, "Defensiva, estrategica y resistente.", green, magenta, projectile, muzzleFlash, 115f, 5.6f, 8f)
+                CreateCharacter("Panda", CharacterId.Panda, "Lider tranquilo: estrategia, calma bajo presion y lectura de combate.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Leader, "Pasiva: recibe 2% menos dano y tiene 5% mejor control de disparo.", white, cyan, projectile, muzzleFlash, 108f, 6f, 9f),
+                CreateCharacter("Mapache", CharacterId.Raccoon, "Hacker urbano: sigilo, velocidad y rutas de entrada.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Infiltrator, "Pasiva: recoge armas 28% mas rapido y se mueve mejor agachado.", gray, magenta, projectile, muzzleFlash, 88f, 7.1f, 10.4f),
+                CreateCharacter("Hipopotamo", CharacterId.Hippo, "Tanque fiestero: fuerza, resistencia y presion frontal.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Tank, "Pasiva: recibe 6% menos dano de combate.", violet, yellow, projectile, muzzleFlash, 135f, 5.15f, 7.4f),
+                CreateCharacter("Aguila", CharacterId.Eagle, "Piloto veloz: velocidad, precision y reaccion.", CharacterFaunaClass.Bird, CharacterAbilityRole.Speedster, "Pasiva: mejor precision mientras se mueve y menor penalizacion al apuntar.", yellow, cyan, projectile, muzzleFlash, 84f, 7.25f, 10.9f),
+                CreateCharacter("Tiburon", CharacterId.Shark, "Surfista agresivo: presion, movilidad e impacto.", CharacterFaunaClass.Fish, CharacterAbilityRole.Attacker, "Pasiva: gana hasta 8% de dano a corta distancia.", blue, magenta, projectile, muzzleFlash, 110f, 6.55f, 9.7f),
+                CreateCharacter("Tortuga", CharacterId.Turtle, "Defensora tactica: resistencia, estrategia y control.", CharacterFaunaClass.Reptile, CharacterAbilityRole.Defender, "Pasiva: reduce dano al defenderse apuntando o agachada.", green, magenta, projectile, muzzleFlash, 128f, 5.35f, 7.8f)
             };
 
             CharacterRoster roster = CreateRoster(characters);
@@ -222,7 +222,7 @@ namespace NeonRoyale.EditorTools
             return prefab;
         }
 
-        private static CharacterDefinition CreateCharacter(string displayName, CharacterId id, string description, Material bodyMaterial, Material neonMaterial, Projectile projectile, GameObject muzzleFlash, float health, float move, float sprint)
+        private static CharacterDefinition CreateCharacter(string displayName, CharacterId id, string description, CharacterFaunaClass faunaClass, CharacterAbilityRole abilityRole, string abilitySummary, Material bodyMaterial, Material neonMaterial, Projectile projectile, GameObject muzzleFlash, float health, float move, float sprint)
         {
             GameObject prefab = CreateCharacterPrefab(displayName, bodyMaterial, neonMaterial, projectile, muzzleFlash);
             string path = $"{DataFolder}/{id}.asset";
@@ -236,6 +236,9 @@ namespace NeonRoyale.EditorTools
             definition.id = id;
             definition.displayName = displayName;
             definition.shortDescription = description;
+            definition.faunaClass = faunaClass;
+            definition.abilityRole = abilityRole;
+            definition.abilitySummary = abilitySummary;
             definition.prefab = prefab;
             definition.primaryNeonColor = neonMaterial.color;
             definition.secondaryNeonColor = bodyMaterial.color;
@@ -258,6 +261,7 @@ namespace NeonRoyale.EditorTools
             controller.stepOffset = 0.45f;
             controller.slopeLimit = 45f;
             root.AddComponent<SimpleHealth>();
+            root.AddComponent<CharacterGameplayProfile>();
             root.AddComponent<CombatantStatusEffects>();
             root.AddComponent<CombatInventory>();
             root.AddComponent<DamageFlash>();
@@ -602,43 +606,29 @@ namespace NeonRoyale.EditorTools
 
         private static void CreateWeaponPickups(Projectile projectile, GameObject muzzleFlash, Material cyan, Material magenta)
         {
-            GameObject root = new GameObject("Weapon Pickup Points");
-            Vector3[] positions =
-            {
-                new Vector3(0f, 0f, 14f),
-                new Vector3(14f, 0f, 0f),
-                new Vector3(-14f, 0f, 0f),
-                new Vector3(0f, 0f, -14f),
-                new Vector3(23f, 0f, -23f),
-                new Vector3(-23f, 0f, 23f),
-                new Vector3(0f, 0f, 47f),
-                new Vector3(0f, 0f, -47f),
-                new Vector3(54f, 0f, 0f),
-                new Vector3(-54f, 0f, 0f),
-                new Vector3(0f, 0f, 54f),
-                new Vector3(0f, 0f, -54f)
-            };
-            LootRarity[] rarities =
-            {
-                LootRarity.Common,
-                LootRarity.Common,
-                LootRarity.Common,
-                LootRarity.Common,
-                LootRarity.Common,
-                LootRarity.Common,
-                LootRarity.Rare,
-                LootRarity.Rare,
-                LootRarity.Rare,
-                LootRarity.Epic,
-                LootRarity.Epic,
-                LootRarity.Legendary
-            };
-
-            for (int i = 0; i < positions.Length; i++)
-            {
-                Material material = i % 2 == 0 ? cyan : magenta;
-                CreateWeaponPickup(root.transform, "Energy Blaster Pickup", positions[i], projectile, muzzleFlash, material, rarities[i]);
-            }
+            GameObject root = new GameObject("Weapon Pickup Spawner");
+            WeaponPickupSpawner spawner = root.AddComponent<WeaponPickupSpawner>();
+            SerializedObject serializedSpawner = new SerializedObject(spawner);
+            serializedSpawner.FindProperty("commonPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Items/World/Blaster/Pickups/NR_Pickup_NeonBlaster_Common.prefab");
+            serializedSpawner.FindProperty("rarePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Items/World/Blaster/Pickups/NR_Pickup_NeonBlaster_Rare.prefab");
+            serializedSpawner.FindProperty("epicPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Items/World/Blaster/Pickups/NR_Pickup_NeonBlaster_Epic.prefab");
+            serializedSpawner.FindProperty("legendaryPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Items/World/Blaster/Pickups/NR_Pickup_NeonBlaster_Legendary.prefab");
+            serializedSpawner.FindProperty("projectilePrefab").objectReferenceValue = projectile;
+            serializedSpawner.FindProperty("muzzleFlashPrefab").objectReferenceValue = muzzleFlash;
+            serializedSpawner.FindProperty("spawnOnStart").boolValue = true;
+            serializedSpawner.FindProperty("spawnCount").intValue = 30;
+            serializedSpawner.FindProperty("spawnCenter").vector3Value = Vector3.zero;
+            serializedSpawner.FindProperty("spawnRadius").floatValue = 62f;
+            serializedSpawner.FindProperty("minimumSeparation").floatValue = 8.5f;
+            serializedSpawner.FindProperty("maximumGroundHeight").floatValue = 1.35f;
+            serializedSpawner.FindProperty("navMeshSampleDistance").floatValue = 8f;
+            serializedSpawner.FindProperty("maxAttemptsPerPickup").intValue = 180;
+            serializedSpawner.FindProperty("groundOffset").floatValue = 1.05f;
+            serializedSpawner.FindProperty("commonWeight").floatValue = 0.5f;
+            serializedSpawner.FindProperty("rareWeight").floatValue = 0.25f;
+            serializedSpawner.FindProperty("epicWeight").floatValue = 0.17f;
+            serializedSpawner.FindProperty("legendaryWeight").floatValue = 0.08f;
+            serializedSpawner.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void CreateWeaponPickup(Transform parent, string name, Vector3 requestedPosition, Projectile projectile, GameObject muzzleFlash, Material material, LootRarity rarity)

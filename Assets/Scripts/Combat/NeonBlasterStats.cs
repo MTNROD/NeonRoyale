@@ -101,44 +101,44 @@ namespace NeonRoyale.Combat
                     return new NeonBlasterStats(
                         rarity,
                         25,
-                        19f,
-                        4.1f,
+                        16f,
+                        3.85f,
                         31f,
-                        3.5f,
-                        0.4f,
+                        3.6f,
+                        0.48f,
                         false,
                         "Items/Icons/Blaster/NR_Icon_Blaster_Rare");
                 case LootRarity.Epic:
                     return new NeonBlasterStats(
                         rarity,
                         30,
-                        20f,
-                        4.2f,
+                        17f,
+                        4f,
                         32f,
-                        3.1f,
-                        0.35f,
+                        3.25f,
+                        0.42f,
                         false,
                         "Items/Icons/Blaster/NR_Icon_Blaster_Epic");
                 case LootRarity.Legendary:
                     return new NeonBlasterStats(
                         rarity,
                         35,
-                        20f,
-                        4f,
+                        16f,
+                        3.8f,
                         33f,
-                        3f,
-                        0.32f,
+                        3.1f,
+                        0.38f,
                         true,
                         "Items/Icons/Blaster/NR_Icon_Blaster_Legendary");
                 default:
                     return new NeonBlasterStats(
                         LootRarity.Common,
                         20,
-                        18f,
-                        4f,
+                        15f,
+                        3.7f,
                         30f,
-                        3.8f,
-                        0.45f,
+                        4f,
+                        0.55f,
                         false,
                         "Items/Icons/Blaster/NR_Icon_Blaster_Common");
             }

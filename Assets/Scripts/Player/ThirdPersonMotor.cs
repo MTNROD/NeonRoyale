@@ -25,6 +25,7 @@ namespace NeonRoyale.Player
         private Transform muzzle;
         private Transform weaponVisual;
         private CombatantStatusEffects statusEffects;
+        private CharacterGameplayProfile gameplayProfile;
         private LocalPlayerMarker localPlayer;
         private Vector3 standingCenter;
         private float standingHeight;
@@ -45,6 +46,7 @@ namespace NeonRoyale.Player
         {
             controller = GetComponent<CharacterController>();
             statusEffects = GetComponent<CombatantStatusEffects>();
+            gameplayProfile = GetComponent<CharacterGameplayProfile>();
             localPlayer = GetComponent<LocalPlayerMarker>();
             standingHeight = controller.height;
             standingCenter = controller.center;
@@ -215,6 +217,16 @@ namespace NeonRoyale.Player
             if (statusEffects != null)
             {
                 speed *= statusEffects.SpeedMultiplier;
+            }
+
+            if (gameplayProfile == null)
+            {
+                gameplayProfile = GetComponent<CharacterGameplayProfile>();
+            }
+
+            if (gameplayProfile != null)
+            {
+                speed *= gameplayProfile.ResolveMoveSpeedMultiplier(IsAiming, isCrouched);
             }
 
             return speed;

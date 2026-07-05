@@ -11,6 +11,10 @@ namespace NeonRoyale.AI
         [SerializeField] private float detectionRadius = 220f;
         [SerializeField] private float attackRange = 34f;
         [SerializeField] private float botAimSpreadDegrees = 2.2f;
+        [SerializeField] private float preferredCombatDistance = 18f;
+        [SerializeField] private float closeCombatDistance = 8.5f;
+        [SerializeField] private float legendaryChargeMinDistance = 10f;
+        [SerializeField] private float legendaryChargeMaxDistance = 25f;
         [SerializeField] private float legendaryChargeCooldownMin = 1.4f;
         [SerializeField] private float legendaryChargeCooldownMax = 2.8f;
         [SerializeField] private float combatLootPickupRadius = 6.5f;
@@ -37,6 +41,7 @@ namespace NeonRoyale.AI
         private EnergyWeapon weapon;
         private CombatInventory inventory;
         private CombatantStatusEffects statusEffects;
+        private CharacterGameplayProfile gameplayProfile;
         private WeaponPickup pickupTarget;
         private UtilityPickup utilityTarget;
         private BlasterAmmoPickup ammoTarget;
@@ -119,6 +124,7 @@ namespace NeonRoyale.AI
             weapon = GetComponent<EnergyWeapon>();
             inventory = GetComponent<CombatInventory>();
             statusEffects = GetComponent<CombatantStatusEffects>();
+            gameplayProfile = GetComponent<CharacterGameplayProfile>();
             agent = GetComponent<NavMeshAgent>();
 
             if (inventory == null)
@@ -138,7 +144,7 @@ namespace NeonRoyale.AI
                 agent.speed = moveSpeed;
                 agent.angularSpeed = 720f;
                 agent.acceleration = 22f;
-                agent.stoppingDistance = attackRange * 0.75f;
+                agent.stoppingDistance = preferredCombatDistance * 0.85f;
                 agent.autoBraking = false;
                 agent.autoTraverseOffMeshLink = true;
                 agent.updateRotation = false;
@@ -248,6 +254,7 @@ namespace NeonRoyale.AI
 
             if (activeCombat)
             {
+                bool underPressure = IsUnderImmediatePressure(horizontalDistance, hasLineOfSight);
                 if (self != null && self.NormalizedHealth <= disengageHealthThreshold)
                 {
                     UtilityPickup urgentUtility = FindUsefulUtilityPickup(emergencyLootPickupRadius);
@@ -257,18 +264,21 @@ namespace NeonRoyale.AI
                     }
                 }
 
-                WeaponPickup closeUpgrade = FindWeaponPickup(combatLootPickupRadius);
-                if (closeUpgrade != null && IsMeaningfulCombatUpgrade(closeUpgrade))
+                if (!underPressure)
                 {
-                    return MoveTowardLoot(closeUpgrade.PickupPosition);
-                }
-
-                if (NeedsImmediateAmmoTopOff())
-                {
-                    BlasterAmmoPickup closeAmmo = FindUsefulAmmoPickup(combatLootPickupRadius);
-                    if (closeAmmo != null)
+                    WeaponPickup closeUpgrade = FindWeaponPickup(combatLootPickupRadius);
+                    if (closeUpgrade != null && IsMeaningfulCombatUpgrade(closeUpgrade))
                     {
-                        return MoveTowardLoot(closeAmmo.PickupPosition);
+                        return MoveTowardLoot(closeUpgrade.PickupPosition);
+                    }
+
+                    if (NeedsImmediateAmmoTopOff())
+                    {
+                        BlasterAmmoPickup closeAmmo = FindUsefulAmmoPickup(combatLootPickupRadius);
+                        if (closeAmmo != null)
+                        {
+                            return MoveTowardLoot(closeAmmo.PickupPosition);
+                        }
                     }
                 }
 
@@ -339,6 +349,12 @@ namespace NeonRoyale.AI
             return hasLineOfSight && horizontalDistance <= attackRange * 1.15f;
         }
 
+        private bool IsUnderImmediatePressure(float horizontalDistance, bool hasLineOfSight)
+        {
+            return horizontalDistance <= closeCombatDistance * 1.25f
+                || (hasLineOfSight && horizontalDistance <= preferredCombatDistance);
+        }
+
         private bool NeedsImmediateAmmoTopOff()
         {
             return loadout != null
@@ -401,7 +417,7 @@ namespace NeonRoyale.AI
         private WeaponPickup FindWeaponPickup(float maxSearchDistance)
         {
             if (pickupTarget != null
-                && pickupTarget.IsAvailable
+                && pickupTarget.CanBeCollectedBy(gameObject)
                 && IsUsefulWeaponPickup(pickupTarget)
                 && IsWithinSearchDistance(pickupTarget.PickupPosition, maxSearchDistance))
             {
@@ -411,7 +427,7 @@ namespace NeonRoyale.AI
             if (Time.time < nextPickupSearchTime)
             {
                 return pickupTarget != null
-                    && pickupTarget.IsAvailable
+                    && pickupTarget.CanBeCollectedBy(gameObject)
                     && IsUsefulWeaponPickup(pickupTarget)
                     && IsWithinSearchDistance(pickupTarget.PickupPosition, maxSearchDistance)
                     ? pickupTarget
@@ -419,13 +435,13 @@ namespace NeonRoyale.AI
             }
 
             nextPickupSearchTime = Time.time + 0.65f;
-            WeaponPickup[] pickups = FindObjectsOfType<WeaponPickup>();
+            WeaponPickup[] pickups = FindObjectsByType<WeaponPickup>();
             WeaponPickup best = null;
             float bestDistance = float.MaxValue;
 
             foreach (WeaponPickup pickup in pickups)
             {
-                if (pickup == null || !pickup.IsAvailable || !IsUsefulWeaponPickup(pickup))
+                if (pickup == null || !pickup.CanBeCollectedBy(gameObject) || !IsUsefulWeaponPickup(pickup))
                 {
                     continue;
                 }
@@ -449,12 +465,22 @@ namespace NeonRoyale.AI
 
         private bool IsUsefulWeaponPickup(WeaponPickup pickup)
         {
-            if (pickup == null || loadout == null)
+            if (pickup == null || loadout == null || !pickup.CanBeCollectedBy(gameObject))
             {
                 return false;
             }
 
-            return loadout.CanReplaceWith(pickup.Rarity);
+            if (pickup.MagazineAmmo <= 0)
+            {
+                return false;
+            }
+
+            if (!loadout.HasWeapon || loadout.IsOutOfAllAmmo)
+            {
+                return true;
+            }
+
+            return (int)pickup.Rarity > (int)loadout.CurrentRarity;
         }
 
         private BlasterAmmoPickup FindUsefulAmmoPickup()
@@ -483,7 +509,7 @@ namespace NeonRoyale.AI
             }
 
             nextAmmoSearchTime = Time.time + 0.75f;
-            BlasterAmmoPickup[] pickups = FindObjectsOfType<BlasterAmmoPickup>();
+            BlasterAmmoPickup[] pickups = FindObjectsByType<BlasterAmmoPickup>();
             BlasterAmmoPickup best = null;
             float bestScore = float.MaxValue;
 
@@ -548,7 +574,7 @@ namespace NeonRoyale.AI
             }
 
             nextUtilitySearchTime = Time.time + 0.8f;
-            UtilityPickup[] pickups = FindObjectsOfType<UtilityPickup>();
+            UtilityPickup[] pickups = FindObjectsByType<UtilityPickup>();
             UtilityPickup best = null;
             float bestScore = float.MaxValue;
 
@@ -688,7 +714,7 @@ namespace NeonRoyale.AI
             }
 
             float speed = ResolveSpeed(ShouldSprint(horizontalDistance, hasLineOfSight) ? sprintSpeed : moveSpeed);
-            float stoppingDistance = hasLineOfSight ? attackRange * 0.75f : 1.2f;
+            float stoppingDistance = hasLineOfSight ? preferredCombatDistance * 0.85f : 1.2f;
             MoveTowardPoint(target.transform.position, speed, stoppingDistance, false);
         }
 
@@ -715,7 +741,7 @@ namespace NeonRoyale.AI
             TryJumpOrDrop(direction, target.transform.position);
 
             Vector3 move = Vector3.zero;
-            if (horizontalDistance > attackRange * 0.75f || !hasLineOfSight)
+            if (horizontalDistance > preferredCombatDistance * 1.05f || !hasLineOfSight)
             {
                 float speed = ResolveSpeed(ShouldSprint(horizontalDistance, hasLineOfSight) ? sprintSpeed : moveSpeed);
                 move = direction * speed;
@@ -754,7 +780,7 @@ namespace NeonRoyale.AI
                 return true;
             }
 
-            if (horizontalDistance < attackRange * 0.45f && TryFindRetreatDestination(target, out destination))
+            if (horizontalDistance < closeCombatDistance && TryFindRetreatDestination(target, out destination))
             {
                 return true;
             }
@@ -764,7 +790,7 @@ namespace NeonRoyale.AI
 
         private bool TryFindDodgeDestination(out Vector3 destination)
         {
-            Projectile[] projectiles = FindObjectsOfType<Projectile>();
+            Projectile[] projectiles = FindObjectsByType<Projectile>();
             foreach (Projectile projectile in projectiles)
             {
                 if (projectile == null || projectile.Owner == gameObject || projectile.Velocity.sqrMagnitude < 0.01f)
@@ -847,13 +873,13 @@ namespace NeonRoyale.AI
 
             Vector3 side = Vector3.Cross(Vector3.up, toTarget).normalized * strafeSign;
             Vector3 spacing = Vector3.zero;
-            if (horizontalDistance < attackRange * 0.58f)
+            if (horizontalDistance < preferredCombatDistance * 0.78f)
             {
-                spacing = -toTarget * 4f;
+                spacing = -toTarget * Random.Range(4.5f, 7.5f);
             }
-            else if (horizontalDistance > attackRange * 0.88f)
+            else if (horizontalDistance > preferredCombatDistance * 1.25f)
             {
-                spacing = toTarget * 3f;
+                spacing = toTarget * Random.Range(3.5f, 6f);
             }
 
             Vector3 requested = transform.position + side * Random.Range(5f, 8.5f) + spacing;
@@ -960,7 +986,7 @@ namespace NeonRoyale.AI
 
         private SimpleHealth FindTarget()
         {
-            SimpleHealth[] candidates = FindObjectsOfType<SimpleHealth>();
+            SimpleHealth[] candidates = FindObjectsByType<SimpleHealth>();
             SimpleHealth best = null;
             float bestDistance = detectionRadius;
 
@@ -1154,12 +1180,14 @@ namespace NeonRoyale.AI
                 }
 
                 StartLegendaryCharge(target);
+                SyncLegendaryChargeVisual(true, 0f);
                 return true;
             }
 
             if (Time.time - legendaryChargeStartTime < legendaryChargeDuration)
             {
                 FaceTarget(target.transform.position - transform.position);
+                SyncLegendaryChargeVisual(true, Time.time - legendaryChargeStartTime);
                 return true;
             }
 
@@ -1174,28 +1202,99 @@ namespace NeonRoyale.AI
         private bool FireAtTarget(EnergyWeapon weaponToFire, SimpleHealth target, int damageMultiplier)
         {
             Vector3 targetPoint = target.transform.position + Vector3.up * 1.2f;
-            if (weaponToFire.TryFireAt(targetPoint, botAimSpreadDegrees, damageMultiplier))
+            if (weaponToFire.TryFireAt(targetPoint, ResolveAimSpread(target, damageMultiplier), damageMultiplier))
             {
-                WeaponVisualController weaponVisual = GetComponent<WeaponVisualController>();
-                if (weaponVisual != null)
-                {
-                    weaponVisual.PlayFireRecoil();
-                }
-
                 return true;
             }
 
             return false;
         }
 
+        private float ResolveAimSpread(SimpleHealth target, int damageMultiplier)
+        {
+            float spread = botAimSpreadDegrees;
+            float horizontalDistance = 0f;
+            if (target != null)
+            {
+                Vector3 toTarget = target.transform.position - transform.position;
+                horizontalDistance = new Vector2(toTarget.x, toTarget.z).magnitude;
+                spread += Mathf.InverseLerp(preferredCombatDistance, attackRange, horizontalDistance) * 1.15f;
+                if (horizontalDistance < closeCombatDistance)
+                {
+                    spread += 0.35f;
+                }
+            }
+
+            if (UsesNavMesh && agent.velocity.sqrMagnitude > moveSpeed * moveSpeed * 0.3f)
+            {
+                spread += 0.25f;
+            }
+
+            if (loadout != null && loadout.HasWeapon)
+            {
+                switch (loadout.CurrentRarity)
+                {
+                    case LootRarity.Legendary:
+                        spread -= 0.3f;
+                        break;
+                    case LootRarity.Epic:
+                        spread -= 0.24f;
+                        break;
+                    case LootRarity.Rare:
+                        spread -= 0.14f;
+                        break;
+                }
+            }
+
+            if (gameplayProfile == null)
+            {
+                gameplayProfile = GetComponent<CharacterGameplayProfile>();
+            }
+
+            if (gameplayProfile != null)
+            {
+                bool isMoving = UsesNavMesh && agent.velocity.sqrMagnitude > moveSpeed * moveSpeed * 0.16f;
+                spread *= gameplayProfile.ResolveAimSpreadMultiplier(true, isMoving);
+            }
+
+            if (damageMultiplier >= 8)
+            {
+                spread += 0.35f;
+            }
+            else if (damageMultiplier >= 4)
+            {
+                spread += 0.18f;
+            }
+
+            return Mathf.Clamp(spread, 0.7f, 4.2f);
+        }
+
         private bool CanUseLegendaryCharge(SimpleHealth target)
         {
-            return target != null
-                && target.IsAlive
-                && loadout != null
-                && loadout.HasWeapon
-                && loadout.CurrentStats.ChargedShotEnabled
-                && loadout.CurrentMagazineAmmo >= 4;
+            if (target == null
+                || !target.IsAlive
+                || loadout == null
+                || !loadout.HasWeapon
+                || !loadout.CurrentStats.ChargedShotEnabled
+                || loadout.CurrentMagazineAmmo < 4)
+            {
+                return false;
+            }
+
+            if (self != null && self.NormalizedHealth < 0.38f)
+            {
+                return false;
+            }
+
+            Vector3 toTarget = target.transform.position - transform.position;
+            float horizontalDistance = new Vector2(toTarget.x, toTarget.z).magnitude;
+            if (horizontalDistance < legendaryChargeMinDistance || horizontalDistance > legendaryChargeMaxDistance)
+            {
+                return false;
+            }
+
+            int totalAmmo = loadout.CurrentMagazineAmmo + loadout.ReserveAmmo;
+            return totalAmmo > 8 || target.NormalizedHealth <= 0.45f;
         }
 
         private void StartLegendaryCharge(SimpleHealth target)
@@ -1208,14 +1307,25 @@ namespace NeonRoyale.AI
         private float ChooseLegendaryChargeDuration(SimpleHealth target)
         {
             int magazineAmmo = loadout != null ? loadout.CurrentMagazineAmmo : 0;
+            int reserveAmmo = loadout != null ? loadout.ReserveAmmo : 0;
             float targetHealth = target != null ? target.NormalizedHealth : 1f;
+            float targetDistance = target != null
+                ? new Vector2(target.transform.position.x - transform.position.x, target.transform.position.z - transform.position.z).magnitude
+                : preferredCombatDistance;
 
-            if (magazineAmmo >= 12 && targetHealth > 0.48f && Random.value > 0.28f)
+            if (magazineAmmo >= 12
+                && reserveAmmo >= 20
+                && targetHealth > 0.72f
+                && targetDistance > preferredCombatDistance * 1.1f
+                && Random.value > 0.72f)
             {
                 return Random.Range(2.85f, 3.15f);
             }
 
-            if (magazineAmmo >= 8 && targetHealth > 0.3f && Random.value > 0.22f)
+            if (magazineAmmo >= 8
+                && targetHealth > 0.52f
+                && targetDistance > preferredCombatDistance * 0.85f
+                && Random.value > 0.42f)
             {
                 return Random.Range(1.9f, 2.25f);
             }
@@ -1225,9 +1335,33 @@ namespace NeonRoyale.AI
 
         private void CancelLegendaryCharge()
         {
+            SyncLegendaryChargeVisual(false, 0f);
             isChargingLegendaryShot = false;
             legendaryChargeStartTime = 0f;
             legendaryChargeDuration = 0f;
+        }
+
+        private void SyncLegendaryChargeVisual(bool active, float chargeSeconds)
+        {
+            WeaponVisualController weaponVisual = GetComponent<WeaponVisualController>();
+            if (weaponVisual == null)
+            {
+                return;
+            }
+
+            int damageMultiplier = 1;
+            if (active && loadout != null && loadout.HasWeapon)
+            {
+                damageMultiplier = loadout.CurrentStats.GetAffordableChargedDamageMultiplier(chargeSeconds, loadout.CurrentMagazineAmmo);
+            }
+
+            weaponVisual.SetExternalChargePreview(active, chargeSeconds, damageMultiplier);
+            BlasterAudioFeedback audioFeedback = BlasterAudioFeedback.Ensure(gameObject);
+            if (audioFeedback != null)
+            {
+                LootRarity rarity = loadout != null && loadout.HasWeapon ? loadout.CurrentRarity : LootRarity.Legendary;
+                audioFeedback.SetChargeState(active, rarity, chargeSeconds, damageMultiplier);
+            }
         }
 
         private EnergyWeapon ResolveWeapon()

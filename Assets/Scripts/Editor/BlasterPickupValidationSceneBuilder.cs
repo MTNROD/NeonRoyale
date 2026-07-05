@@ -13,8 +13,9 @@ namespace NeonRoyale.EditorTools
     {
         private const string ScenePath = "Assets/Scenes/BlasterPickupValidation.unity";
         private const string PreviewPath = "Assets/ArtSource/Items/NeonBlaster3D/Previews/NR_Blaster_UnityPickupValidation.png";
+        private const string CloseupPreviewPath = "Assets/ArtSource/Items/NeonBlaster3D/Previews/NR_Blaster_UnityMaterialCloseup.png";
         private const string VersionMarkerPath = "Assets/ArtSource/Items/NeonBlaster3D/Previews/NR_Blaster_UnityPickupValidation.version.txt";
-        private const string BuilderVersion = "8_substance_docmaps_materials";
+        private const string BuilderVersion = "11_substance_polished_pbr_closeup";
         private const string PickupsFolder = "Assets/Resources/Items/World/Blaster/Pickups";
         private const string MaterialsFolder = "Assets/Resources/Items/World/Blaster/Materials";
         private const string FloorMaterialPath = MaterialsFolder + "/NR_Blaster_ValidationFloor.mat";
@@ -105,15 +106,16 @@ namespace NeonRoyale.EditorTools
                     weaponPickup.Configure(projectilePrefab, muzzleFlashPrefab, weaponPickup.Rarity);
                 }
 
-                CreateColliderPreview(pickup.transform, colliderMaterial);
                 CreateLabel(root.transform, names[i], pickup.transform.position + new Vector3(0f, 1.72f, 0f));
             }
 
             CreateEquippedCharacterPreview(root.transform, scene, projectilePrefab, muzzleFlashPrefab);
             SetLayerRecursively(root, ValidationLayer);
             Camera camera = CreateCamera(root.transform);
+            Camera closeupCamera = CreateCloseupCamera(root.transform);
             EditorSceneManager.SaveScene(scene, ScenePath);
-            RenderPreview(camera);
+            RenderPreview(camera, PreviewPath);
+            RenderPreview(closeupCamera, CloseupPreviewPath);
             File.WriteAllText(ToAbsolutePath(VersionMarkerPath), BuilderVersion);
             AssetDatabase.ImportAsset(VersionMarkerPath, ImportAssetOptions.ForceUpdate);
 
@@ -358,6 +360,23 @@ namespace NeonRoyale.EditorTools
             return camera;
         }
 
+        private static Camera CreateCloseupCamera(Transform parent)
+        {
+            GameObject cameraObject = new GameObject("Validation Material Closeup Camera");
+            cameraObject.transform.SetParent(parent);
+            cameraObject.transform.position = new Vector3(3.36f, 1.12f, -2.58f);
+            cameraObject.transform.rotation = LookAt(cameraObject.transform.position, new Vector3(4.42f, 0.63f, -0.86f));
+
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.015f, 0.018f, 0.025f);
+            camera.cullingMask = 1 << ValidationLayer;
+            camera.fieldOfView = 25f;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 40f;
+            return camera;
+        }
+
         private static void CreateColliderPreview(Transform pickupRoot, Material material)
         {
             SphereCollider collider = pickupRoot.GetComponent<SphereCollider>();
@@ -396,9 +415,9 @@ namespace NeonRoyale.EditorTools
             text.color = Color.white;
         }
 
-        private static void RenderPreview(Camera camera)
+        private static void RenderPreview(Camera camera, string previewPath)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(ToAbsolutePath(PreviewPath)));
+            Directory.CreateDirectory(Path.GetDirectoryName(ToAbsolutePath(previewPath)));
 
             RenderTexture renderTexture = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
             RenderTexture previousActive = RenderTexture.active;
@@ -411,14 +430,14 @@ namespace NeonRoyale.EditorTools
             Texture2D image = new Texture2D(renderTexture.width, renderTexture.height, TextureFormat.RGBA32, false);
             image.ReadPixels(new Rect(0f, 0f, renderTexture.width, renderTexture.height), 0, 0);
             image.Apply();
-            File.WriteAllBytes(ToAbsolutePath(PreviewPath), image.EncodeToPNG());
+            File.WriteAllBytes(ToAbsolutePath(previewPath), image.EncodeToPNG());
 
             camera.targetTexture = previousTarget;
             RenderTexture.active = previousActive;
             UnityEngine.Object.DestroyImmediate(image);
             renderTexture.Release();
             UnityEngine.Object.DestroyImmediate(renderTexture);
-            AssetDatabase.ImportAsset(PreviewPath, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(previewPath, ImportAssetOptions.ForceUpdate);
         }
 
         private static Material CreateOrUpdateFloorMaterial()

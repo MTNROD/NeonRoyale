@@ -49,6 +49,7 @@ namespace NeonRoyale.Bootstrap
 
             GameObject character = Instantiate(selected.prefab, position, rotation);
             character.name = "Player_" + selected.displayName;
+            ConfigureGameplayProfile(character, selected);
 
             if (character.GetComponent<LocalPlayerMarker>() == null)
             {
@@ -98,6 +99,17 @@ namespace NeonRoyale.Bootstrap
             {
                 cameraRig.SetTarget(character.transform);
             }
+        }
+
+        private static void ConfigureGameplayProfile(GameObject character, CharacterDefinition selected)
+        {
+            CharacterGameplayProfile profile = character.GetComponent<CharacterGameplayProfile>();
+            if (profile == null)
+            {
+                profile = character.AddComponent<CharacterGameplayProfile>();
+            }
+
+            profile.Configure(selected);
         }
 
         private CharacterDefinition ResolveSelectedCharacter()

@@ -1,4 +1,7 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace NeonRoyale.Core
 {
@@ -24,6 +27,13 @@ namespace NeonRoyale.Core
         private static DigitalState menuSubmitState;
         private static DigitalState menuPreviousState;
         private static DigitalState menuNextState;
+        private static DigitalState menuUpState;
+        private static DigitalState menuDownState;
+        private static DigitalState menuCancelState;
+        private static DigitalState inventorySlotPreviousState;
+        private static DigitalState inventorySlotNextState;
+        private static DigitalState inventorySlotUpState;
+        private static DigitalState inventorySlotDownState;
 
         private static int controllerNameFrame = -1;
         private static bool hasPlayStationController;
@@ -181,6 +191,24 @@ namespace NeonRoyale.Core
             }
         }
 
+        public static bool SelectedItemUseHeld
+        {
+            get
+            {
+                UpdateState(ref selectedItemState, ReadSelectedItemUseHeld());
+                return selectedItemState.Held;
+            }
+        }
+
+        public static bool SelectedItemUseUp
+        {
+            get
+            {
+                UpdateState(ref selectedItemState, ReadSelectedItemUseHeld());
+                return selectedItemState.Up;
+            }
+        }
+
         public static bool MenuSubmitDown
         {
             get
@@ -208,6 +236,69 @@ namespace NeonRoyale.Core
             }
         }
 
+        public static bool MenuUpDown
+        {
+            get
+            {
+                UpdateState(ref menuUpState, ReadMenuUpHeld());
+                return menuUpState.Down;
+            }
+        }
+
+        public static bool MenuDownDown
+        {
+            get
+            {
+                UpdateState(ref menuDownState, ReadMenuDownHeld());
+                return menuDownState.Down;
+            }
+        }
+
+        public static bool MenuCancelDown
+        {
+            get
+            {
+                UpdateState(ref menuCancelState, ReadMenuCancelHeld());
+                return menuCancelState.Down;
+            }
+        }
+
+        public static bool InventorySlotPreviousDown
+        {
+            get
+            {
+                UpdateState(ref inventorySlotPreviousState, ReadInventorySlotPreviousHeld());
+                return inventorySlotPreviousState.Down;
+            }
+        }
+
+        public static bool InventorySlotNextDown
+        {
+            get
+            {
+                UpdateState(ref inventorySlotNextState, ReadInventorySlotNextHeld());
+                return inventorySlotNextState.Down;
+            }
+        }
+
+        public static bool InventorySlotUpDown
+        {
+            get
+            {
+                UpdateState(ref inventorySlotUpState, ReadInventorySlotUpHeld());
+                return inventorySlotUpState.Down;
+            }
+        }
+
+        public static bool InventorySlotDownDown
+        {
+            get
+            {
+                UpdateState(ref inventorySlotDownState, ReadInventorySlotDownHeld());
+                return inventorySlotDownState.Down;
+            }
+        }
+
         public static Vector2 ReadMove()
         {
             return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
@@ -222,6 +313,57 @@ namespace NeonRoyale.Core
             }
 
             return stick;
+        }
+
+        public static Vector2 ReadMenuPointer()
+        {
+            Vector2 stick = Vector2.zero;
+
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null)
+            {
+                stick = gamepad.leftStick.ReadValue();
+            }
+#endif
+
+            if (stick.sqrMagnitude > 1f)
+            {
+                stick.Normalize();
+            }
+
+            return stick;
+        }
+
+        public static void ConsumeGameplayInput()
+        {
+            PrimeState(ref fireState, ReadFireHeld());
+            PrimeState(ref aimState, ReadAimHeld());
+            PrimeState(ref jumpState, ReadJumpHeld());
+            PrimeState(ref crouchState, ReadCrouchHeld());
+            PrimeState(ref sprintState, ReadSprintHeld());
+            PrimeState(ref interactState, ReadInteractHeld());
+            PrimeState(ref reloadState, ReadReloadHeld());
+            PrimeState(ref inventoryState, ReadInventoryHeld());
+            PrimeState(ref medkitState, ReadMedkitHeld());
+            PrimeState(ref shieldState, ReadShieldHeld());
+            PrimeState(ref speedBoostState, ReadSpeedBoostHeld());
+            PrimeState(ref selectedItemState, ReadSelectedItemUseHeld());
+        }
+
+        public static void ConsumeMenuInput()
+        {
+            PrimeState(ref pauseState, ReadPauseHeld());
+            PrimeState(ref menuSubmitState, ReadMenuSubmitHeld());
+            PrimeState(ref menuCancelState, ReadMenuCancelHeld());
+            PrimeState(ref menuPreviousState, ReadMenuPreviousHeld());
+            PrimeState(ref menuNextState, ReadMenuNextHeld());
+            PrimeState(ref menuUpState, ReadMenuUpHeld());
+            PrimeState(ref menuDownState, ReadMenuDownHeld());
+            PrimeState(ref inventorySlotPreviousState, ReadInventorySlotPreviousHeld());
+            PrimeState(ref inventorySlotNextState, ReadInventorySlotNextHeld());
+            PrimeState(ref inventorySlotUpState, ReadInventorySlotUpHeld());
+            PrimeState(ref inventorySlotDownState, ReadInventorySlotDownHeld());
         }
 
         private static void UpdateState(ref DigitalState state, bool held)
@@ -239,26 +381,59 @@ namespace NeonRoyale.Core
             state.HasFrame = true;
         }
 
+        private static void PrimeState(ref DigitalState state, bool held)
+        {
+            state.Held = held;
+            state.Down = false;
+            state.Up = false;
+            state.Frame = Time.frameCount;
+            state.HasFrame = true;
+        }
+
         private static bool ReadFireHeld()
         {
+            if (Input.GetMouseButton(0) || Input.GetKey(KeyCode.LeftControl))
+            {
+                return true;
+            }
+
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null)
+            {
+                return gamepad.rightTrigger.ReadValue() > TriggerThreshold ||
+                    gamepad.rightShoulder.isPressed;
+            }
+#endif
+
             bool playStation = HasPlayStationController();
-            return Input.GetMouseButton(0) ||
-                Input.GetKey(KeyCode.LeftControl) ||
-                Input.GetKey(KeyCode.JoystickButton5) ||
+            return Input.GetKey(KeyCode.JoystickButton5) ||
                 (playStation && Input.GetKey(KeyCode.JoystickButton7)) ||
                 ReadOptionalAxis("GamepadRightTrigger") > TriggerThreshold ||
-                ReadOptionalAxis("GamepadSharedTriggers") < -TriggerThreshold;
+                ReadOptionalAxis("GamepadSharedTriggers") > TriggerThreshold;
         }
 
         private static bool ReadAimHeld()
         {
+            if (Input.GetMouseButton(1) || Input.GetKey(KeyCode.LeftAlt))
+            {
+                return true;
+            }
+
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null)
+            {
+                return gamepad.leftTrigger.ReadValue() > TriggerThreshold ||
+                    gamepad.leftShoulder.isPressed;
+            }
+#endif
+
             bool playStation = HasPlayStationController();
-            return Input.GetMouseButton(1) ||
-                Input.GetKey(KeyCode.LeftAlt) ||
-                Input.GetKey(KeyCode.JoystickButton4) ||
+            return Input.GetKey(KeyCode.JoystickButton4) ||
                 (playStation && Input.GetKey(KeyCode.JoystickButton6)) ||
                 ReadOptionalAxis("GamepadLeftTrigger") > TriggerThreshold ||
-                ReadOptionalAxis("GamepadSharedTriggers") > TriggerThreshold;
+                ReadOptionalAxis("GamepadSharedTriggers") < -TriggerThreshold;
         }
 
         private static bool ReadJumpHeld()
@@ -325,6 +500,14 @@ namespace NeonRoyale.Core
 
         private static bool ReadSelectedItemUseHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.buttonSouth.isPressed)
+            {
+                return true;
+            }
+#endif
+
             return Input.GetKey(KeyCode.E) ||
                 Input.GetKey(KeyCode.Return) ||
                 Input.GetKey(KeyCode.KeypadEnter) ||
@@ -334,6 +517,14 @@ namespace NeonRoyale.Core
 
         private static bool ReadMenuSubmitHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.buttonSouth.isPressed)
+            {
+                return true;
+            }
+#endif
+
             return Input.GetKey(KeyCode.Return) ||
                 Input.GetKey(KeyCode.KeypadEnter) ||
                 Input.GetKey(KeyCode.Space) ||
@@ -342,34 +533,199 @@ namespace NeonRoyale.Core
 
         private static bool ReadMenuPreviousHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null &&
+                (gamepad.dpad.left.isPressed ||
+                gamepad.leftShoulder.isPressed))
+            {
+                return true;
+            }
+#endif
+
             return Input.GetKey(KeyCode.LeftArrow) ||
+                Input.GetKey(KeyCode.A) ||
                 ReadDPadLeftHeld() ||
-                Input.GetAxisRaw("Horizontal") < -MenuAxisThreshold ||
                 Input.GetKey(KeyCode.JoystickButton4);
         }
 
         private static bool ReadMenuNextHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null &&
+                (gamepad.dpad.right.isPressed ||
+                gamepad.rightShoulder.isPressed))
+            {
+                return true;
+            }
+#endif
+
             return Input.GetKey(KeyCode.RightArrow) ||
+                Input.GetKey(KeyCode.D) ||
                 ReadDPadRightHeld() ||
-                Input.GetAxisRaw("Horizontal") > MenuAxisThreshold ||
                 Input.GetKey(KeyCode.JoystickButton5);
+        }
+
+        private static bool ReadMenuUpHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.up.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.UpArrow) ||
+                Input.GetKey(KeyCode.W) ||
+                ReadDPadUpHeld();
+        }
+
+        private static bool ReadMenuDownHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.down.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.DownArrow) ||
+                Input.GetKey(KeyCode.S) ||
+                ReadDPadDownHeld();
+        }
+
+        private static bool ReadMenuCancelHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.buttonEast.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.Escape) ||
+                Input.GetKey(KeyCode.Backspace) ||
+                Input.GetKey(KeyCode.JoystickButton1);
+        }
+
+        private static bool ReadInventorySlotPreviousHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && (gamepad.dpad.left.isPressed || gamepad.leftShoulder.isPressed))
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.LeftArrow) ||
+                Input.GetKey(KeyCode.A) ||
+                ReadDPadLeftHeld() ||
+                Input.GetKey(KeyCode.JoystickButton4);
+        }
+
+        private static bool ReadInventorySlotNextHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && (gamepad.dpad.right.isPressed || gamepad.rightShoulder.isPressed))
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.RightArrow) ||
+                Input.GetKey(KeyCode.D) ||
+                ReadDPadRightHeld() ||
+                Input.GetKey(KeyCode.JoystickButton5);
+        }
+
+        private static bool ReadInventorySlotUpHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.up.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.UpArrow) ||
+                Input.GetKey(KeyCode.W) ||
+                ReadDPadUpHeld();
+        }
+
+        private static bool ReadInventorySlotDownHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.down.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.DownArrow) ||
+                Input.GetKey(KeyCode.S) ||
+                ReadDPadDownHeld();
         }
 
         private static bool ReadDPadUpHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.up.isPressed)
+            {
+                return true;
+            }
+#endif
+
             return ReadOptionalAxis("GamepadDPadVertical") > DPadThreshold ||
                 Input.GetKey(KeyCode.JoystickButton13);
         }
 
+        private static bool ReadDPadDownHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.down.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return ReadOptionalAxis("GamepadDPadVertical") < -DPadThreshold ||
+                Input.GetKey(KeyCode.JoystickButton14);
+        }
+
         private static bool ReadDPadLeftHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.left.isPressed)
+            {
+                return true;
+            }
+#endif
+
             return ReadOptionalAxis("GamepadDPadHorizontal") < -DPadThreshold ||
                 Input.GetKey(KeyCode.JoystickButton11);
         }
 
         private static bool ReadDPadRightHeld()
         {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.dpad.right.isPressed)
+            {
+                return true;
+            }
+#endif
+
             return ReadOptionalAxis("GamepadDPadHorizontal") > DPadThreshold ||
                 Input.GetKey(KeyCode.JoystickButton12);
         }

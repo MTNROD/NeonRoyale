@@ -7,12 +7,12 @@ namespace NeonRoyale.Player
     public sealed class PickupInteractor : MonoBehaviour
     {
         [SerializeField] private float pickupRadius = 3f;
-        [SerializeField] private float weaponReplaceHoldSeconds = 0.5f;
 
         private LocalPlayerMarker marker;
         private CombatInventory inventory;
         private SimpleHealth health;
         private WeaponLoadout loadout;
+        private CharacterGameplayProfile gameplayProfile;
         private WeaponPickup heldWeaponPickup;
         private float weaponHoldStartTime;
 
@@ -30,6 +30,7 @@ namespace NeonRoyale.Player
             inventory = GetComponent<CombatInventory>();
             health = GetComponent<SimpleHealth>();
             loadout = GetComponent<WeaponLoadout>();
+            gameplayProfile = GetComponent<CharacterGameplayProfile>();
         }
 
         private void Start()
@@ -126,7 +127,7 @@ namespace NeonRoyale.Player
                 FocusedLootRarityName = LootRarityStyle.GetDisplayName(weaponPickup.Rarity);
                 FocusedLootColor = LootRarityStyle.GetColor(weaponPickup.Rarity);
                 FocusedLootPrimaryColor = FocusedLootColor;
-                FocusedLootDescription = weaponPickup.Description;
+                FocusedLootDescription = weaponPickup.Description + " | Cargador " + weaponPickup.MagazineAmmo + "/" + weaponPickup.Stats.MagazineSize;
                 FocusedLootAction = GetWeaponPickupAction(weaponPickup, canCollect);
                 return;
             }
@@ -168,10 +169,10 @@ namespace NeonRoyale.Player
                 loadout = GetComponent<WeaponLoadout>();
             }
 
-            WeaponPickup[] weaponPickups = FindObjectsOfType<WeaponPickup>();
+            WeaponPickup[] weaponPickups = FindObjectsByType<WeaponPickup>();
             foreach (WeaponPickup pickup in weaponPickups)
             {
-                if (pickup == null || !pickup.IsAvailable)
+                if (pickup == null || !pickup.CanBeCollectedBy(gameObject))
                 {
                     continue;
                 }
@@ -190,7 +191,7 @@ namespace NeonRoyale.Player
                 }
             }
 
-            BlasterAmmoPickup[] ammoPickups = FindObjectsOfType<BlasterAmmoPickup>();
+            BlasterAmmoPickup[] ammoPickups = FindObjectsByType<BlasterAmmoPickup>();
             foreach (BlasterAmmoPickup pickup in ammoPickups)
             {
                 if (pickup == null || !pickup.IsAvailable)
@@ -213,7 +214,7 @@ namespace NeonRoyale.Player
                 }
             }
 
-            UtilityPickup[] utilityPickups = FindObjectsOfType<UtilityPickup>();
+            UtilityPickup[] utilityPickups = FindObjectsByType<UtilityPickup>();
             foreach (UtilityPickup pickup in utilityPickups)
             {
                 if (pickup == null || !pickup.IsAvailable)
@@ -280,7 +281,8 @@ namespace NeonRoyale.Player
                 return;
             }
 
-            if (!RequiresHoldForWeapon(weaponPickup))
+            float requiredHoldSeconds = GetWeaponHoldSeconds(weaponPickup);
+            if (requiredHoldSeconds <= 0f)
             {
                 weaponPickup.TryCollect(gameObject);
                 CancelWeaponHold();
@@ -312,7 +314,7 @@ namespace NeonRoyale.Player
                 return;
             }
 
-            if (Time.time - weaponHoldStartTime < weaponReplaceHoldSeconds)
+            if (Time.time - weaponHoldStartTime < GetWeaponHoldSeconds(heldWeaponPickup))
             {
                 return;
             }
@@ -335,47 +337,38 @@ namespace NeonRoyale.Player
             }
 
             EnsureLoadout();
-            return loadout != null && loadout.CanReplaceWith(weaponPickup.Rarity);
-        }
-
-        private bool RequiresHoldForWeapon(WeaponPickup weaponPickup)
-        {
-            EnsureLoadout();
-            return loadout != null && loadout.HasWeapon && CanCollectWeapon(weaponPickup);
+            return loadout != null && weaponPickup.CanBeCollectedBy(gameObject);
         }
 
         private string GetWeaponPickupAction(WeaponPickup weaponPickup, bool canCollect)
         {
             EnsureLoadout();
-            if (loadout == null || !loadout.HasWeapon)
+            if (!canCollect || loadout == null)
             {
-                return canCollect ? "E / X Recoger" : "No disponible";
+                return "No disponible";
             }
 
+            float requiredHoldSeconds = GetWeaponHoldSeconds(weaponPickup);
             if (heldWeaponPickup == weaponPickup)
             {
-                float progress = Mathf.Clamp01((Time.time - weaponHoldStartTime) / Mathf.Max(0.01f, weaponReplaceHoldSeconds));
-                return "Cambiando " + Mathf.RoundToInt(progress * 100f) + "%";
+                float progress = Mathf.Clamp01((Time.time - weaponHoldStartTime) / Mathf.Max(0.01f, requiredHoldSeconds));
+                return "Recogiendo " + Mathf.RoundToInt(progress * 100f) + "%";
             }
 
-            int pickupRank = (int)weaponPickup.Rarity;
-            int currentRank = (int)loadout.CurrentRarity;
-            if (canCollect && pickupRank > currentRank)
+            string verb = loadout.HasWeapon ? "Cambiar" : "Recoger";
+            return "Manten E / X " + requiredHoldSeconds.ToString("0.00") + "s " + verb;
+        }
+
+        private float GetWeaponHoldSeconds(WeaponPickup weaponPickup)
+        {
+            if (gameplayProfile == null)
             {
-                return "Manten E / X 0.5s Cambiar";
+                gameplayProfile = GetComponent<CharacterGameplayProfile>();
             }
 
-            if (canCollect && pickupRank < currentRank)
-            {
-                return "Sin municion: manten E / X";
-            }
-
-            if (pickupRank <= currentRank)
-            {
-                return loadout.IsOutOfAllAmmo ? "Busca otra rareza" : "Requiere rareza superior";
-            }
-
-            return "No disponible";
+            float multiplier = gameplayProfile != null ? gameplayProfile.ResolveWeaponHoldMultiplier() : 1f;
+            float baseSeconds = weaponPickup != null ? weaponPickup.RequiredHoldSeconds : 0.25f;
+            return Mathf.Max(0.12f, baseSeconds * multiplier);
         }
     }
 }

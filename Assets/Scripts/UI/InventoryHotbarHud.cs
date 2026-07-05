@@ -10,6 +10,11 @@ namespace NeonRoyale.UI
 {
     public sealed class InventoryHotbarHud : MonoBehaviour
     {
+        private const int InventoryGridColumns = 3;
+        private const float VirtualCursorDeadZone = 0.12f;
+        private const float VirtualCursorSpeed = 1550f;
+        private const float HoldToUseSeconds = 0.2f;
+
         private static readonly UtilityPickupType[] QuickSlotTypes =
         {
             UtilityPickupType.Medkit,
@@ -19,7 +24,10 @@ namespace NeonRoyale.UI
 
         private CombatInventory inventory;
         private CombatInventory subscribedInventory;
+        private SimpleHealth health;
+        private SimpleHealth subscribedHealth;
         private WeaponLoadout loadout;
+        private EnergyWeapon energyWeapon;
         private PickupInteractor pickupInteractor;
         private GameObject hudRoot;
         private Text hotbarLabel;
@@ -38,16 +46,32 @@ namespace NeonRoyale.UI
         private Text selectedItemBody;
         private Button selectedUseButton;
         private Text selectedUseButtonLabel;
+        private RectTransform virtualCursorRect;
+        private Image virtualCursorImage;
         private readonly List<GameObject> itemCards = new List<GameObject>();
         private readonly List<InventoryItemStack> visibleUtilityStacks = new List<InventoryItemStack>();
+        private readonly List<Button> utilityCardButtons = new List<Button>();
         private readonly Button[] quickSlotButtons = new Button[3];
         private readonly Text[] quickSlotCountLabels = new Text[3];
         private readonly Text[] quickSlotNameLabels = new Text[3];
         private readonly Image[] quickSlotAccentImages = new Image[3];
+        private readonly ItemDefinition[] preparedUtilityItems = new ItemDefinition[3];
+        private readonly bool[] manuallyPreparedUtilityItems = new bool[3];
+        private readonly int[,] previousUtilityCounts = new int[3, 4];
         private ItemDefinition selectedItem;
+        private int selectedUtilityStackIndex = -1;
+        private Vector2 virtualCursorScreenPosition;
+        private Vector2 lastMouseScreenPosition;
         private bool inventoryOpen;
         private bool inventoryDirty = true;
         private bool cursorReleasedForInventory;
+        private bool virtualCursorInitialized;
+        private bool mouseCursorInitialized;
+        private bool hidingNativeCursorForInventory;
+        private bool selectedItemUsePressActive;
+        private bool selectedItemUseConsumed;
+        private float selectedItemUseHeldSeconds;
+        private string lastHotbarText;
 
         private void Start()
         {
@@ -58,7 +82,9 @@ namespace NeonRoyale.UI
             }
 
             EnsureInventoryReference();
+            EnsureHealthReference();
             loadout = GetComponent<WeaponLoadout>();
+            energyWeapon = GetComponent<EnergyWeapon>();
             pickupInteractor = GetComponent<PickupInteractor>();
             CreateHud();
             UpdateLabel();
@@ -73,28 +99,48 @@ namespace NeonRoyale.UI
             }
 
             EnsureInventoryReference();
+            EnsureHealthReference();
             EnsureLoadoutReference();
+            EnsureEnergyWeaponReference();
+            if (health != null && !health.IsAlive && inventoryOpen)
+            {
+                SetInventoryOpen(false);
+            }
+
             HandleInventoryToggleInput();
 
             if (inventoryOpen)
             {
                 GameplayCursorLock.UnlockCursor();
                 cursorReleasedForInventory = true;
-                HandleInventoryUseInput();
             }
 
             UpdateLabel();
             UpdateQuickSlots();
             UpdatePrompt();
             UpdateInventoryPanel();
+
+            if (inventoryOpen)
+            {
+                UpdateVirtualCursor();
+                HandleInventoryUseInput();
+            }
         }
 
         private void OnDestroy()
         {
+            VirtualCursorNativeCursor.SetHidden(ref hidingNativeCursorForInventory, false);
+
             if (subscribedInventory != null)
             {
                 subscribedInventory.InventoryChanged -= OnInventoryChanged;
                 subscribedInventory = null;
+            }
+
+            if (subscribedHealth != null)
+            {
+                subscribedHealth.Eliminated -= OnPlayerEliminated;
+                subscribedHealth = null;
             }
 
             if (hudRoot != null)
@@ -121,13 +167,26 @@ namespace NeonRoyale.UI
             GameObject panel = new GameObject("Hotbar Panel");
             panel.transform.SetParent(hudRoot.transform, false);
             Image panelImage = panel.AddComponent<Image>();
-            panelImage.color = new Color(0.015f, 0.02f, 0.04f, 0.82f);
+            panelImage.color = new Color(0f, 0f, 0f, 0f);
+            panelImage.raycastTarget = false;
             RectTransform panelRect = panel.GetComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0f);
-            panelRect.anchorMax = new Vector2(0.5f, 0f);
-            panelRect.pivot = new Vector2(0.5f, 0f);
-            panelRect.anchoredPosition = new Vector2(0f, 22f);
-            panelRect.sizeDelta = new Vector2(820f, 78f);
+            panelRect.anchorMin = new Vector2(1f, 0f);
+            panelRect.anchorMax = new Vector2(1f, 0f);
+            panelRect.pivot = new Vector2(1f, 0f);
+            panelRect.anchoredPosition = new Vector2(-24f, 16f);
+            panelRect.sizeDelta = new Vector2(776f, 66f);
+
+            GameObject weaponCard = new GameObject("Weapon Status Card");
+            weaponCard.transform.SetParent(panel.transform, false);
+            Image weaponCardImage = weaponCard.AddComponent<Image>();
+            weaponCardImage.color = new Color(0.012f, 0.018f, 0.036f, 0.38f);
+            weaponCardImage.raycastTarget = false;
+            RectTransform weaponCardRect = weaponCardImage.rectTransform;
+            weaponCardRect.anchorMin = new Vector2(0f, 0.5f);
+            weaponCardRect.anchorMax = new Vector2(0f, 0.5f);
+            weaponCardRect.pivot = new Vector2(0f, 0.5f);
+            weaponCardRect.anchoredPosition = Vector2.zero;
+            weaponCardRect.sizeDelta = new Vector2(512f, 56f);
 
             GameObject weaponIconObject = new GameObject("Weapon Icon");
             weaponIconObject.transform.SetParent(panel.transform, false);
@@ -137,8 +196,8 @@ namespace NeonRoyale.UI
             weaponIconRect.anchorMin = new Vector2(0f, 0.5f);
             weaponIconRect.anchorMax = new Vector2(0f, 0.5f);
             weaponIconRect.pivot = new Vector2(0f, 0.5f);
-            weaponIconRect.anchoredPosition = new Vector2(14f, 0f);
-            weaponIconRect.sizeDelta = new Vector2(54f, 54f);
+            weaponIconRect.anchoredPosition = new Vector2(12f, 0f);
+            weaponIconRect.sizeDelta = new Vector2(46f, 46f);
 
             GameObject weaponIconArtObject = new GameObject("Weapon Icon Art");
             weaponIconArtObject.transform.SetParent(weaponIconObject.transform, false);
@@ -151,27 +210,30 @@ namespace NeonRoyale.UI
             weaponIconArtRect.offsetMin = new Vector2(5f, 5f);
             weaponIconArtRect.offsetMax = new Vector2(-5f, -5f);
 
-            weaponIconFallback = CreateText(weaponIconObject.transform, "Weapon Icon Text", 15, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
+            weaponIconFallback = CreateText(weaponIconObject.transform, "Weapon Icon Text", 13, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 46f));
             weaponIconFallback.text = "NBL";
 
             GameObject labelObject = new GameObject("Hotbar Label");
             labelObject.transform.SetParent(panel.transform, false);
             hotbarLabel = labelObject.AddComponent<Text>();
             hotbarLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hotbarLabel.fontSize = 18;
+            hotbarLabel.fontSize = 15;
             hotbarLabel.alignment = TextAnchor.MiddleLeft;
             hotbarLabel.color = Color.white;
             hotbarLabel.raycastTarget = false;
+            hotbarLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            hotbarLabel.verticalOverflow = VerticalWrapMode.Truncate;
 
             RectTransform labelRect = hotbarLabel.rectTransform;
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = new Vector2(82f, 8f);
-            labelRect.offsetMax = new Vector2(-288f, -8f);
+            labelRect.offsetMin = new Vector2(68f, 7f);
+            labelRect.offsetMax = new Vector2(-276f, -7f);
 
             CreateQuickSlotPanel(panel.transform);
             CreatePromptPanel();
             CreateInventoryPanel();
+            CreateVirtualCursor();
         }
 
         private void CreateQuickSlotPanel(Transform parent)
@@ -182,11 +244,11 @@ namespace NeonRoyale.UI
             rowRect.anchorMin = new Vector2(1f, 0.5f);
             rowRect.anchorMax = new Vector2(1f, 0.5f);
             rowRect.pivot = new Vector2(1f, 0.5f);
-            rowRect.anchoredPosition = new Vector2(-14f, 0f);
-            rowRect.sizeDelta = new Vector2(258f, 56f);
+            rowRect.anchoredPosition = Vector2.zero;
+            rowRect.sizeDelta = new Vector2(240f, 48f);
 
             GridLayoutGroup grid = row.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(80f, 56f);
+            grid.cellSize = new Vector2(74f, 48f);
             grid.spacing = new Vector2(9f, 0f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
@@ -201,7 +263,7 @@ namespace NeonRoyale.UI
             GameObject slot = new GameObject(label + " Quick Slot");
             slot.transform.SetParent(parent, false);
             Image background = slot.AddComponent<Image>();
-            background.color = new Color(0.025f, 0.03f, 0.055f, 0.94f);
+            background.color = new Color(0.025f, 0.03f, 0.055f, 0.76f);
 
             Button button = slot.AddComponent<Button>();
             button.targetGraphic = background;
@@ -222,16 +284,16 @@ namespace NeonRoyale.UI
             accentRect.anchoredPosition = Vector2.zero;
             accentRect.sizeDelta = new Vector2(4f, 0f);
 
-            Text keyLabel = CreateText(slot.transform, "Key Label", 13, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(10f, -6f), new Vector2(22f, 18f));
+            Text keyLabel = CreateText(slot.transform, "Key Label", 11, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(8f, -5f), new Vector2(20f, 16f));
             keyLabel.text = key;
             keyLabel.color = new Color(1f, 1f, 1f, 0.72f);
 
-            Text nameLabel = CreateText(slot.transform, "Slot Name", 13, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(54f, 22f));
+            Text nameLabel = CreateText(slot.transform, "Slot Name", 11, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(56f, 20f));
             nameLabel.text = label;
             nameLabel.color = Color.white;
             quickSlotNameLabels[index] = nameLabel;
 
-            Text countLabel = CreateText(slot.transform, "Slot Count", 13, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-8f, 6f), new Vector2(42f, 18f));
+            Text countLabel = CreateText(slot.transform, "Slot Count", 12, TextAnchor.LowerRight, new Vector2(1f, 0f), new Vector2(-7f, 5f), new Vector2(38f, 17f));
             countLabel.text = "--";
             countLabel.color = new Color(1f, 1f, 1f, 0.82f);
             quickSlotCountLabels[index] = countLabel;
@@ -242,28 +304,33 @@ namespace NeonRoyale.UI
             EnsureInventoryReference();
             EnsureLoadoutReference();
 
-            bool hasWeapon = loadout != null && loadout.HasWeapon;
-            string weapon = hasWeapon ? BuildWeaponLabel(loadout.CurrentStats) : "Sin arma";
-            UpdateWeaponIcon(hasWeapon);
             int slots = GetUsedBackpackSlots();
             int maxSlots = inventory != null ? inventory.BackpackSlots : 0;
-            hotbarLabel.text = weapon + "\nMochila " + slots + " / " + maxSlots + "    TAB / I / Y";
+            bool hasWeapon = loadout != null && loadout.HasWeapon;
+            string label = hasWeapon
+                ? BuildWeaponLabel(loadout.CurrentStats, slots, maxSlots)
+                : "Sin arma\nMochila " + slots + "/" + maxSlots + "   TAB/I/Y";
+            UpdateWeaponIcon(hasWeapon);
+            if (label != lastHotbarText)
+            {
+                lastHotbarText = label;
+                SetTextIfChanged(hotbarLabel, label);
+            }
         }
 
-        private string BuildWeaponLabel(NeonBlasterStats stats)
+        private string BuildWeaponLabel(NeonBlasterStats stats, int slots, int maxSlots)
         {
             string ammo = loadout != null ? loadout.CurrentMagazineAmmo + "/" + loadout.ReserveAmmo : stats.MagazineSize + "/0";
-            string label = LootRarityStyle.GetDisplayName(stats.Rarity) + " " + stats.DisplayName +
-                "    AMMO " + ammo +
-                "    DMG " + Mathf.RoundToInt(stats.Damage);
+            string title = LootRarityStyle.GetDisplayName(stats.Rarity) + " " + stats.DisplayName;
+            string detail = ammo + "   DMG " + Mathf.RoundToInt(stats.Damage) + "   Mochila " + slots + "/" + maxSlots;
 
-            EnergyWeapon weapon = GetComponent<EnergyWeapon>();
-            if (weapon != null && stats.ChargedShotEnabled && weapon.IsCharging)
+            EnsureEnergyWeaponReference();
+            if (energyWeapon != null && stats.ChargedShotEnabled && energyWeapon.IsCharging)
             {
-                label += "    CARGA x" + weapon.CurrentChargedDamageMultiplier;
+                detail += "   CARGA x" + energyWeapon.CurrentChargedDamageMultiplier;
             }
 
-            return label;
+            return title + "\n" + detail + "   TAB/I/Y";
         }
 
         private void UpdateWeaponIcon(bool hasWeapon)
@@ -275,19 +342,27 @@ namespace NeonRoyale.UI
 
             if (!hasWeapon || loadout == null)
             {
-                weaponIconBackground.color = new Color(1f, 1f, 1f, 0.12f);
-                weaponIconArt.sprite = null;
-                weaponIconFallback.text = "--";
-                weaponIconFallback.color = new Color(1f, 1f, 1f, 0.55f);
+                SetColorIfChanged(weaponIconBackground, new Color(1f, 1f, 1f, 0.12f));
+                if (weaponIconArt.sprite != null)
+                {
+                    weaponIconArt.sprite = null;
+                }
+
+                SetTextIfChanged(weaponIconFallback, "--");
+                SetColorIfChanged(weaponIconFallback, new Color(1f, 1f, 1f, 0.55f));
                 return;
             }
 
             NeonBlasterStats stats = loadout.CurrentStats;
             Color rarityColor = LootRarityStyle.GetColor(stats.Rarity);
-            weaponIconBackground.color = new Color(rarityColor.r, rarityColor.g, rarityColor.b, 0.24f);
-            weaponIconArt.sprite = loadout.CurrentIcon;
-            weaponIconFallback.text = weaponIconArt.sprite == null ? stats.IconCode : string.Empty;
-            weaponIconFallback.color = rarityColor;
+            SetColorIfChanged(weaponIconBackground, new Color(rarityColor.r, rarityColor.g, rarityColor.b, 0.24f));
+            if (weaponIconArt.sprite != loadout.CurrentIcon)
+            {
+                weaponIconArt.sprite = loadout.CurrentIcon;
+            }
+
+            SetTextIfChanged(weaponIconFallback, weaponIconArt.sprite == null ? stats.IconCode : string.Empty);
+            SetColorIfChanged(weaponIconFallback, rarityColor);
         }
 
         private void CreatePromptPanel()
@@ -295,13 +370,13 @@ namespace NeonRoyale.UI
             promptPanel = new GameObject("Loot Prompt Panel");
             promptPanel.transform.SetParent(hudRoot.transform, false);
             Image panelImage = promptPanel.AddComponent<Image>();
-            panelImage.color = new Color(0.015f, 0.02f, 0.04f, 0.86f);
+            panelImage.color = new Color(0.015f, 0.02f, 0.04f, 0.68f);
             RectTransform panelRect = promptPanel.GetComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0f);
-            panelRect.anchorMax = new Vector2(0.5f, 0f);
-            panelRect.pivot = new Vector2(0.5f, 0f);
-            panelRect.anchoredPosition = new Vector2(0f, 114f);
-            panelRect.sizeDelta = new Vector2(520f, 86f);
+            panelRect.anchorMin = new Vector2(1f, 0f);
+            panelRect.anchorMax = new Vector2(1f, 0f);
+            panelRect.pivot = new Vector2(1f, 0f);
+            panelRect.anchoredPosition = new Vector2(-22f, 86f);
+            panelRect.sizeDelta = new Vector2(320f, 46f);
 
             GameObject accentObject = new GameObject("Rarity Accent");
             accentObject.transform.SetParent(promptPanel.transform, false);
@@ -311,10 +386,10 @@ namespace NeonRoyale.UI
             accentRect.anchorMax = new Vector2(0f, 1f);
             accentRect.pivot = new Vector2(0f, 0.5f);
             accentRect.anchoredPosition = Vector2.zero;
-            accentRect.sizeDelta = new Vector2(6f, 0f);
+            accentRect.sizeDelta = new Vector2(3f, 0f);
 
-            promptTitle = CreateText(promptPanel.transform, "Prompt Title", 23, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(34f, 17f), new Vector2(330f, 36f));
-            promptBody = CreateText(promptPanel.transform, "Prompt Body", 15, TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-26f, -10f), new Vector2(230f, 48f));
+            promptTitle = CreateText(promptPanel.transform, "Prompt Title", 13, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(18f, 6f), new Vector2(176f, 30f));
+            promptBody = CreateText(promptPanel.transform, "Prompt Body", 10, TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-16f, -4f), new Vector2(128f, 30f));
             promptPanel.SetActive(false);
         }
 
@@ -328,8 +403,8 @@ namespace NeonRoyale.UI
             panelRect.anchorMin = new Vector2(0.5f, 0.5f);
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
-            panelRect.anchoredPosition = new Vector2(0f, 18f);
-            panelRect.sizeDelta = new Vector2(920f, 600f);
+            panelRect.anchoredPosition = new Vector2(0f, 12f);
+            panelRect.sizeDelta = new Vector2(860f, 540f);
 
             GameObject topAccentObject = new GameObject("Inventory Top Accent");
             topAccentObject.transform.SetParent(inventoryPanel.transform, false);
@@ -342,15 +417,15 @@ namespace NeonRoyale.UI
             topAccentRect.anchoredPosition = Vector2.zero;
             topAccentRect.sizeDelta = new Vector2(0f, 4f);
 
-            Text title = CreateText(inventoryPanel.transform, "Inventory Title", 34, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(36f, -38f), new Vector2(260f, 52f));
+            Text title = CreateText(inventoryPanel.transform, "Inventory Title", 30, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(30f, -34f), new Vector2(240f, 46f));
             title.text = "MOCHILA";
             title.color = new Color(0f, 0.9f, 1f);
 
-            inventoryHeader = CreateText(inventoryPanel.transform, "Inventory Header", 18, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-82f, -38f), new Vector2(300f, 38f));
+            inventoryHeader = CreateText(inventoryPanel.transform, "Inventory Header", 16, TextAnchor.MiddleRight, new Vector2(1f, 1f), new Vector2(-72f, -34f), new Vector2(260f, 34f));
             inventoryHeader.color = new Color(1f, 1f, 1f, 0.78f);
 
             Text closeLabel;
-            Button closeButton = CreateTextButton(inventoryPanel.transform, "Inventory Close Button", "X", new Vector2(1f, 1f), new Vector2(-28f, -28f), new Vector2(38f, 38f), out closeLabel);
+            Button closeButton = CreateTextButton(inventoryPanel.transform, "Inventory Close Button", "X", new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(34f, 34f), out closeLabel);
             closeButton.onClick.AddListener(() => SetInventoryOpen(false));
             closeLabel.fontSize = 18;
 
@@ -360,21 +435,51 @@ namespace NeonRoyale.UI
             gridRect.anchorMin = new Vector2(0f, 1f);
             gridRect.anchorMax = new Vector2(0f, 1f);
             gridRect.pivot = new Vector2(0f, 1f);
-            gridRect.anchoredPosition = new Vector2(36f, -98f);
-            gridRect.sizeDelta = new Vector2(620f, 430f);
+            gridRect.anchoredPosition = new Vector2(30f, -88f);
+            gridRect.sizeDelta = new Vector2(566f, 382f);
             GridLayoutGroup grid = gridObject.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(190f, 78f);
-            grid.spacing = new Vector2(12f, 10f);
+            grid.cellSize = new Vector2(174f, 70f);
+            grid.spacing = new Vector2(10f, 8f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
             itemGrid = gridObject.transform;
 
             CreateSelectedItemPanel();
 
-            Text footer = CreateText(inventoryPanel.transform, "Inventory Footer", 15, TextAnchor.MiddleLeft, new Vector2(0f, 0f), new Vector2(36f, 32f), new Vector2(780f, 30f));
-            footer.text = "Click selecciona item    E / Enter / Espacio / A usa seleccionado    1 / 2 / 3 o cruceta usan atajos";
+            Text footer = CreateText(inventoryPanel.transform, "Inventory Footer", 13, TextAnchor.MiddleLeft, new Vector2(0f, 0f), new Vector2(30f, 28f), new Vector2(720f, 26f));
+            footer.text = "Stick izq puntero   Mouse/pad selecciona   D-pad cambia slot   Mantener A/E usa";
             footer.color = new Color(1f, 1f, 1f, 0.58f);
             inventoryPanel.SetActive(false);
+        }
+
+        private void CreateVirtualCursor()
+        {
+            GameObject cursor = new GameObject("Inventory Virtual Cursor");
+            cursor.transform.SetParent(hudRoot.transform, false);
+            virtualCursorImage = cursor.AddComponent<Image>();
+            virtualCursorImage.color = new Color(0f, 0.95f, 1f, 0.86f);
+            virtualCursorImage.raycastTarget = false;
+
+            virtualCursorRect = virtualCursorImage.rectTransform;
+            virtualCursorRect.anchorMin = Vector2.zero;
+            virtualCursorRect.anchorMax = Vector2.zero;
+            virtualCursorRect.pivot = new Vector2(0.5f, 0.5f);
+            virtualCursorRect.sizeDelta = new Vector2(18f, 18f);
+            virtualCursorRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+
+            GameObject core = new GameObject("Cursor Core");
+            core.transform.SetParent(cursor.transform, false);
+            Image coreImage = core.AddComponent<Image>();
+            coreImage.color = new Color(0.02f, 0.025f, 0.04f, 0.92f);
+            coreImage.raycastTarget = false;
+            RectTransform coreRect = coreImage.rectTransform;
+            coreRect.anchorMin = new Vector2(0.5f, 0.5f);
+            coreRect.anchorMax = new Vector2(0.5f, 0.5f);
+            coreRect.pivot = new Vector2(0.5f, 0.5f);
+            coreRect.anchoredPosition = Vector2.zero;
+            coreRect.sizeDelta = new Vector2(8f, 8f);
+
+            cursor.SetActive(false);
         }
 
         private void CreateSelectedItemPanel()
@@ -387,8 +492,8 @@ namespace NeonRoyale.UI
             detailRect.anchorMin = new Vector2(1f, 1f);
             detailRect.anchorMax = new Vector2(1f, 1f);
             detailRect.pivot = new Vector2(1f, 1f);
-            detailRect.anchoredPosition = new Vector2(-36f, -98f);
-            detailRect.sizeDelta = new Vector2(228f, 430f);
+            detailRect.anchoredPosition = new Vector2(-30f, -88f);
+            detailRect.sizeDelta = new Vector2(218f, 382f);
 
             GameObject accentObject = new GameObject("Selected Accent");
             accentObject.transform.SetParent(detail.transform, false);
@@ -402,13 +507,13 @@ namespace NeonRoyale.UI
             accentRect.anchoredPosition = Vector2.zero;
             accentRect.sizeDelta = new Vector2(0f, 4f);
 
-            selectedItemTitle = CreateText(detail.transform, "Selected Item Title", 22, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18f, -22f), new Vector2(192f, 64f));
+            selectedItemTitle = CreateText(detail.transform, "Selected Item Title", 20, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -18f), new Vector2(186f, 58f));
             selectedItemTitle.color = Color.white;
 
-            selectedItemBody = CreateText(detail.transform, "Selected Item Body", 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18f, -100f), new Vector2(192f, 220f));
+            selectedItemBody = CreateText(detail.transform, "Selected Item Body", 14, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(16f, -88f), new Vector2(186f, 190f));
             selectedItemBody.color = new Color(1f, 1f, 1f, 0.72f);
 
-            selectedUseButton = CreateTextButton(detail.transform, "Use Selected Button", "USAR", new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(174f, 46f), out selectedUseButtonLabel);
+            selectedUseButton = CreateTextButton(detail.transform, "Use Selected Button", "USAR", new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(166f, 42f), out selectedUseButtonLabel);
             selectedUseButton.onClick.AddListener(UseSelectedItem);
         }
 
@@ -422,7 +527,7 @@ namespace NeonRoyale.UI
             bool showPrompt = pickupInteractor != null && pickupInteractor.HasFocusedLoot && !inventoryOpen && !GameplayCursorLock.IsGameplayInputBlocked;
             if (promptPanel != null)
             {
-                promptPanel.SetActive(showPrompt);
+                SetActiveIfChanged(promptPanel, showPrompt);
             }
 
             if (!showPrompt)
@@ -433,19 +538,19 @@ namespace NeonRoyale.UI
             Color rarityColor = pickupInteractor.FocusedLootColor;
             if (promptAccent != null)
             {
-                promptAccent.color = rarityColor;
+                SetColorIfChanged(promptAccent, rarityColor);
             }
 
             if (promptTitle != null)
             {
-                promptTitle.color = rarityColor;
-                promptTitle.text = pickupInteractor.FocusedLootName.ToUpperInvariant() + "\n" + pickupInteractor.FocusedLootRarityName;
+                SetColorIfChanged(promptTitle, rarityColor);
+                SetTextIfChanged(promptTitle, pickupInteractor.FocusedLootName.ToUpperInvariant() + "\n" + pickupInteractor.FocusedLootRarityName);
             }
 
             if (promptBody != null)
             {
-                promptBody.color = pickupInteractor.FocusedLootPrimaryColor;
-                promptBody.text = pickupInteractor.FocusedLootAction + "\n" + pickupInteractor.FocusedLootDescription;
+                SetColorIfChanged(promptBody, pickupInteractor.FocusedLootPrimaryColor);
+                SetTextIfChanged(promptBody, pickupInteractor.FocusedLootAction);
             }
         }
 
@@ -463,12 +568,15 @@ namespace NeonRoyale.UI
 
             if (!inventoryDirty)
             {
+                SyncSelectedUtilityStackIndex();
+                FocusSelectedUtilityButton();
                 UpdateSelectedItemPanel();
                 return;
             }
 
             inventoryDirty = false;
             visibleUtilityStacks.Clear();
+            utilityCardButtons.Clear();
             ClearItemCards();
 
             if (loadout != null && loadout.HasWeapon)
@@ -494,6 +602,8 @@ namespace NeonRoyale.UI
             }
 
             EnsureSelectedItemValid();
+            SyncSelectedUtilityStackIndex();
+            FocusSelectedUtilityButton();
             UpdateSelectedItemPanel();
         }
 
@@ -591,6 +701,7 @@ namespace NeonRoyale.UI
             SetButtonColors(button, cardImage.color, new Color(0.055f, 0.07f, 0.1f, 0.98f), new Color(rarityColor.r, rarityColor.g, rarityColor.b, 0.42f), new Color(0.02f, 0.02f, 0.03f, 0.45f));
             ItemDefinition itemToSelect = item;
             button.onClick.AddListener(() => SelectItem(itemToSelect));
+            utilityCardButtons.Add(button);
 
             Transform cardTransform = card.transform;
             Image iconBackground = CreateCardIcon(cardTransform, "Item Icon", rarityColor);
@@ -706,10 +817,17 @@ namespace NeonRoyale.UI
             }
 
             itemCards.Clear();
+            utilityCardButtons.Clear();
         }
 
         private void HandleInventoryToggleInput()
         {
+            if (inventoryOpen && GameInput.MenuCancelDown)
+            {
+                SetInventoryOpen(false);
+                return;
+            }
+
             if (GameInput.InventoryToggleDown)
             {
                 SetInventoryOpen(!inventoryOpen);
@@ -718,6 +836,16 @@ namespace NeonRoyale.UI
 
         private void HandleInventoryUseInput()
         {
+            if (HandleInventorySelectionHoldInput())
+            {
+                return;
+            }
+
+            if (HandleInventoryNavigationInput())
+            {
+                return;
+            }
+
             if (GameInput.MedkitDown)
             {
                 UseUtilityFromShortcut(UtilityPickupType.Medkit);
@@ -738,8 +866,82 @@ namespace NeonRoyale.UI
 
             if (GameInput.SelectedItemUseDown)
             {
-                UseSelectedItem();
+                SelectUtilityAtVirtualCursor();
             }
+        }
+
+        private bool HandleInventorySelectionHoldInput()
+        {
+            bool down = GameInput.SelectedItemUseDown;
+            bool held = GameInput.SelectedItemUseHeld;
+            bool up = GameInput.SelectedItemUseUp;
+
+            if (down)
+            {
+                selectedItemUsePressActive = true;
+                selectedItemUseConsumed = false;
+                selectedItemUseHeldSeconds = 0f;
+                return true;
+            }
+
+            if (selectedItemUsePressActive && held)
+            {
+                selectedItemUseHeldSeconds += Time.unscaledDeltaTime;
+                if (!selectedItemUseConsumed && selectedItemUseHeldSeconds >= HoldToUseSeconds)
+                {
+                    UseSelectedItem();
+                    selectedItemUseConsumed = true;
+                }
+
+                return true;
+            }
+
+            if (selectedItemUsePressActive && up)
+            {
+                ResetSelectedItemUseHold();
+                return true;
+            }
+
+            if (selectedItemUsePressActive && !held)
+            {
+                ResetSelectedItemUseHold();
+            }
+
+            return false;
+        }
+
+        private bool HandleInventoryNavigationInput()
+        {
+            int delta = 0;
+            if (GameInput.InventorySlotUpDown)
+            {
+                delta = -InventoryGridColumns;
+            }
+            else if (GameInput.InventorySlotDownDown)
+            {
+                delta = InventoryGridColumns;
+            }
+            else if (GameInput.InventorySlotPreviousDown)
+            {
+                delta = -1;
+            }
+            else if (GameInput.InventorySlotNextDown)
+            {
+                delta = 1;
+            }
+
+            if (delta == 0)
+            {
+                return false;
+            }
+
+            if (visibleUtilityStacks.Count == 0 || selectedUtilityStackIndex < 0)
+            {
+                return true;
+            }
+
+            MoveSelectedUtility(delta);
+            return true;
         }
 
         private void SetInventoryOpen(bool open)
@@ -758,9 +960,12 @@ namespace NeonRoyale.UI
 
             if (inventoryOpen)
             {
-                SelectFirstUtilityIfNeeded();
+                ClearInventorySelection();
                 GameplayCursorLock.UnlockCursor();
                 cursorReleasedForInventory = true;
+                virtualCursorInitialized = false;
+                mouseCursorInitialized = false;
+                SetVirtualCursorVisible(true);
             }
             else if (cursorReleasedForInventory)
             {
@@ -771,6 +976,14 @@ namespace NeonRoyale.UI
 
                 cursorReleasedForInventory = false;
             }
+
+            if (!inventoryOpen)
+            {
+                ResetSelectedItemUseHold();
+                SetVirtualCursorVisible(false);
+                GameInput.ConsumeGameplayInput();
+                GameInput.ConsumeMenuInput();
+            }
         }
 
         private void SelectItem(ItemDefinition item)
@@ -780,9 +993,13 @@ namespace NeonRoyale.UI
                 return;
             }
 
+            bool changed = !MatchesSelected(item);
             selectedItem = item;
-            inventoryDirty = true;
+            SyncSelectedUtilityStackIndex();
+            PrepareUtilityItem(item, true);
+            inventoryDirty = changed;
             UpdateSelectedItemPanel();
+            UpdateQuickSlots();
         }
 
         private void UseSelectedItem()
@@ -796,6 +1013,7 @@ namespace NeonRoyale.UI
             {
                 inventoryDirty = true;
                 EnsureSelectedItemValid();
+                EnsurePreparedUtilityItemsValid();
                 UpdateLabel();
                 UpdateQuickSlots();
             }
@@ -808,10 +1026,16 @@ namespace NeonRoyale.UI
                 return;
             }
 
-            if (inventory.UseUtility(type))
+            ItemDefinition preparedItem = GetPreparedUtilityItem(type);
+            bool used = preparedItem != null
+                ? inventory.UseUtility(type, preparedItem.Rarity)
+                : inventory.UseUtility(type);
+
+            if (used)
             {
                 inventoryDirty = true;
                 EnsureSelectedItemValid();
+                EnsurePreparedUtilityItemsValid();
                 UpdateLabel();
                 UpdateQuickSlots();
             }
@@ -824,84 +1048,61 @@ namespace NeonRoyale.UI
                 return;
             }
 
+            EnsurePreparedUtilityItemsValid();
             for (int i = 0; i < QuickSlotTypes.Length; i++)
             {
                 UtilityPickupType type = QuickSlotTypes[i];
-                int count = inventory.GetUtilityCount(type);
-                Color color = GetUtilityColor(type);
+                ItemDefinition preparedItem = GetPreparedUtilityItem(type);
+                int count = preparedItem != null
+                    ? inventory.GetUtilityCount(type, preparedItem.Rarity)
+                    : inventory.GetUtilityCount(type);
+                Color color = preparedItem != null
+                    ? LootRarityStyle.GetColor(preparedItem.Rarity)
+                    : GetUtilityColor(type);
 
                 if (quickSlotButtons[i] != null)
                 {
-                    quickSlotButtons[i].interactable = count > 0;
+                    SetInteractableIfChanged(quickSlotButtons[i], count > 0);
                 }
 
                 if (quickSlotCountLabels[i] != null)
                 {
-                    quickSlotCountLabels[i].text = count > 0 ? "x" + count : "--";
-                    quickSlotCountLabels[i].color = count > 0 ? Color.white : new Color(1f, 1f, 1f, 0.42f);
+                    SetTextIfChanged(quickSlotCountLabels[i], count > 0 ? "x" + count : "--");
+                    SetColorIfChanged(quickSlotCountLabels[i], count > 0 ? color : new Color(1f, 1f, 1f, 0.42f));
                 }
 
                 if (quickSlotNameLabels[i] != null)
                 {
-                    quickSlotNameLabels[i].color = count > 0 ? Color.white : new Color(1f, 1f, 1f, 0.48f);
+                    string slotName = preparedItem != null
+                        ? GetQuickSlotLabel(type) + " " + GetRarityShort(preparedItem.Rarity)
+                        : GetQuickSlotLabel(type);
+                    SetTextIfChanged(quickSlotNameLabels[i], slotName);
+                    SetColorIfChanged(quickSlotNameLabels[i], count > 0 ? Color.white : new Color(1f, 1f, 1f, 0.48f));
                 }
 
                 if (quickSlotAccentImages[i] != null)
                 {
-                    quickSlotAccentImages[i].color = count > 0 ? color : new Color(1f, 1f, 1f, 0.16f);
+                    SetColorIfChanged(quickSlotAccentImages[i], count > 0 ? color : new Color(1f, 1f, 1f, 0.16f));
                 }
             }
         }
 
         private void EnsureSelectedItemValid()
         {
-            if (selectedItem != null && HasUtilityStack(selectedItem))
-            {
-                return;
-            }
-
-            for (int i = 0; i < visibleUtilityStacks.Count; i++)
-            {
-                ItemDefinition item = visibleUtilityStacks[i].Item;
-                if (HasUtilityStack(item))
-                {
-                    selectedItem = item;
-                    return;
-                }
-            }
-
-            if (inventory != null)
-            {
-                List<InventoryItemStack> stacks = inventory.GetUtilityStacks();
-                for (int i = 0; i < stacks.Count; i++)
-                {
-                    ItemDefinition item = stacks[i].Item;
-                    if (HasUtilityStack(item))
-                    {
-                        selectedItem = item;
-                        return;
-                    }
-                }
-            }
-
-            selectedItem = null;
-        }
-
-        private void SelectFirstUtilityIfNeeded()
-        {
-            if (inventory == null)
+            if (selectedItem != null && !HasUtilityStack(selectedItem))
             {
                 selectedItem = null;
-                return;
             }
+        }
 
-            if (selectedItem != null && HasUtilityStack(selectedItem))
+        private void ClearInventorySelection()
+        {
+            selectedItem = null;
+            selectedUtilityStackIndex = -1;
+            if (EventSystem.current != null)
             {
-                return;
+                EventSystem.current.SetSelectedGameObject(null);
             }
-
-            List<InventoryItemStack> stacks = inventory.GetUtilityStacks();
-            selectedItem = stacks.Count > 0 ? stacks[0].Item : null;
         }
 
         private void UpdateSelectedItemPanel()
@@ -939,7 +1140,7 @@ namespace NeonRoyale.UI
             selectedItemBody.text = LootRarityStyle.GetDisplayName(item.Rarity) +
                 "\n" + item.ShortDescription +
                 "\n\nStack x" + selectedStack.Count + " / " + selectedStack.StackLimit +
-                "\nE / Enter / Espacio / A";
+                "\nToca A/E selecciona\nMantener 0.2s usa";
             selectedItemBody.color = new Color(1f, 1f, 1f, 0.76f);
             selectedUseButton.interactable = selectedStack.Count > 0;
 
@@ -999,6 +1200,319 @@ namespace NeonRoyale.UI
                 selectedItem.Rarity == item.Rarity;
         }
 
+        private void MoveSelectedUtility(int delta)
+        {
+            if (visibleUtilityStacks.Count == 0)
+            {
+                return;
+            }
+
+            if (selectedUtilityStackIndex < 0 || selectedUtilityStackIndex >= visibleUtilityStacks.Count)
+            {
+                SyncSelectedUtilityStackIndex();
+            }
+
+            int startIndex = selectedUtilityStackIndex >= 0 ? selectedUtilityStackIndex : 0;
+            int nextIndex = WrapIndex(startIndex + delta, visibleUtilityStacks.Count);
+            SelectUtilityStack(nextIndex, false);
+        }
+
+        private void SelectUtilityStack(int index, bool snapVirtualCursor)
+        {
+            if (index < 0 || index >= visibleUtilityStacks.Count)
+            {
+                return;
+            }
+
+            selectedUtilityStackIndex = index;
+            InventoryItemStack stack = visibleUtilityStacks[index];
+            SelectItem(stack.Item);
+            if (snapVirtualCursor)
+            {
+                MoveVirtualCursorToSelectedUtility();
+            }
+
+            FocusSelectedUtilityButton();
+        }
+
+        private void SyncSelectedUtilityStackIndex()
+        {
+            selectedUtilityStackIndex = -1;
+            if (selectedItem == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < visibleUtilityStacks.Count; i++)
+            {
+                ItemDefinition item = visibleUtilityStacks[i].Item;
+                if (item != null &&
+                    item.UtilityType == selectedItem.UtilityType &&
+                    item.Rarity == selectedItem.Rarity)
+                {
+                    selectedUtilityStackIndex = i;
+                    return;
+                }
+            }
+        }
+
+        private void FocusSelectedUtilityButton()
+        {
+            if (selectedUtilityStackIndex < 0 || selectedUtilityStackIndex >= utilityCardButtons.Count)
+            {
+                return;
+            }
+
+            Button button = utilityCardButtons[selectedUtilityStackIndex];
+            if (button == null || !button.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            button.Select();
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(button.gameObject);
+            }
+        }
+
+        private void UpdateVirtualCursor()
+        {
+            if (virtualCursorRect == null)
+            {
+                return;
+            }
+
+            SetVirtualCursorVisible(true);
+            if (!virtualCursorInitialized)
+            {
+                InitializeVirtualCursorPosition();
+            }
+
+            Vector2 pointerMove = GameInput.ReadMenuPointer();
+            bool pointerMoved = false;
+            if (pointerMove.sqrMagnitude > VirtualCursorDeadZone * VirtualCursorDeadZone)
+            {
+                virtualCursorScreenPosition += pointerMove * VirtualCursorSpeed * Time.unscaledDeltaTime;
+                ClampVirtualCursorPosition();
+                virtualCursorRect.position = virtualCursorScreenPosition;
+                pointerMoved = true;
+            }
+
+            if (TrySyncVirtualCursorToMouse())
+            {
+                pointerMoved = true;
+            }
+
+            int hoveredIndex;
+            if (pointerMoved && TryGetUtilityIndexAtVirtualCursor(out hoveredIndex) && hoveredIndex != selectedUtilityStackIndex)
+            {
+                SelectUtilityStack(hoveredIndex, false);
+            }
+        }
+
+        private void InitializeVirtualCursorPosition()
+        {
+            if (!MoveVirtualCursorToSelectedUtility())
+            {
+                RectTransform inventoryRect = inventoryPanel != null ? inventoryPanel.GetComponent<RectTransform>() : null;
+                virtualCursorScreenPosition = inventoryRect != null
+                    ? GetRectScreenCenter(inventoryRect)
+                    : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            }
+
+            ClampVirtualCursorPosition();
+            virtualCursorRect.position = virtualCursorScreenPosition;
+            virtualCursorInitialized = true;
+        }
+
+        private bool TrySyncVirtualCursorToMouse()
+        {
+            Vector2 mousePosition = Input.mousePosition;
+            if (!mouseCursorInitialized)
+            {
+                lastMouseScreenPosition = mousePosition;
+                mouseCursorInitialized = true;
+                return false;
+            }
+
+            bool mouseMoved = (mousePosition - lastMouseScreenPosition).sqrMagnitude > 0.25f;
+            bool mouseClicked = Input.GetMouseButtonDown(0);
+            lastMouseScreenPosition = mousePosition;
+            if (!mouseMoved && !mouseClicked)
+            {
+                return false;
+            }
+
+            virtualCursorScreenPosition = mousePosition;
+            ClampVirtualCursorPosition();
+            virtualCursorRect.position = virtualCursorScreenPosition;
+            return true;
+        }
+
+        private bool MoveVirtualCursorToSelectedUtility()
+        {
+            if (virtualCursorRect == null || selectedUtilityStackIndex < 0 || selectedUtilityStackIndex >= utilityCardButtons.Count)
+            {
+                return false;
+            }
+
+            Button button = utilityCardButtons[selectedUtilityStackIndex];
+            if (button == null)
+            {
+                return false;
+            }
+
+            RectTransform buttonRect = button.transform as RectTransform;
+            if (buttonRect == null)
+            {
+                return false;
+            }
+
+            virtualCursorScreenPosition = GetRectScreenCenter(buttonRect);
+            ClampVirtualCursorPosition();
+            virtualCursorRect.position = virtualCursorScreenPosition;
+            virtualCursorInitialized = true;
+            return true;
+        }
+
+        private bool SelectUtilityAtVirtualCursor()
+        {
+            int hoveredIndex;
+            if (!TryGetUtilityIndexAtVirtualCursor(out hoveredIndex))
+            {
+                return false;
+            }
+
+            SelectUtilityStack(hoveredIndex, false);
+            return true;
+        }
+
+        private bool TryGetUtilityIndexAtVirtualCursor(out int index)
+        {
+            index = -1;
+            for (int i = 0; i < utilityCardButtons.Count; i++)
+            {
+                Button button = utilityCardButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+
+                RectTransform buttonRect = button.transform as RectTransform;
+                if (buttonRect != null && RectTransformUtility.RectangleContainsScreenPoint(buttonRect, virtualCursorScreenPosition, null))
+                {
+                    index = i;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void SetVirtualCursorVisible(bool visible)
+        {
+            VirtualCursorNativeCursor.SetHidden(ref hidingNativeCursorForInventory, visible && virtualCursorRect != null);
+
+            if (virtualCursorRect != null)
+            {
+                virtualCursorRect.gameObject.SetActive(visible);
+            }
+        }
+
+        private void ResetSelectedItemUseHold()
+        {
+            selectedItemUsePressActive = false;
+            selectedItemUseConsumed = false;
+            selectedItemUseHeldSeconds = 0f;
+        }
+
+        private void PrepareUtilityItem(ItemDefinition item, bool manualSelection)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            int index = GetQuickSlotIndex(item.UtilityType);
+            if (index >= 0)
+            {
+                preparedUtilityItems[index] = item;
+                manuallyPreparedUtilityItems[index] = manualSelection;
+            }
+        }
+
+        private ItemDefinition GetPreparedUtilityItem(UtilityPickupType type)
+        {
+            if (inventory == null)
+            {
+                return null;
+            }
+
+            int index = GetQuickSlotIndex(type);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            ItemDefinition preparedItem = preparedUtilityItems[index];
+            if (preparedItem != null && preparedItem.UtilityType == type && HasUtilityStack(preparedItem))
+            {
+                return preparedItem;
+            }
+
+            preparedUtilityItems[index] = null;
+            manuallyPreparedUtilityItems[index] = false;
+            preparedUtilityItems[index] = FindDefaultPreparedUtilityItem(type);
+            return preparedUtilityItems[index];
+        }
+
+        private ItemDefinition FindDefaultPreparedUtilityItem(UtilityPickupType type)
+        {
+            for (int rarity = (int)LootRarity.Common; rarity <= (int)LootRarity.Legendary; rarity++)
+            {
+                LootRarity lootRarity = (LootRarity)rarity;
+                if (inventory.GetUtilityCount(type, lootRarity) <= 0)
+                {
+                    continue;
+                }
+
+                ItemDefinition item = FindUtilityStackItem(type, lootRarity);
+                return item != null ? item : DefaultItemDefinitions.GetUtility(type, lootRarity);
+            }
+
+            return null;
+        }
+
+        private ItemDefinition FindUtilityStackItem(UtilityPickupType type, LootRarity rarity)
+        {
+            List<InventoryItemStack> stacks = inventory.GetUtilityStacks();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                ItemDefinition item = stacks[i].Item;
+                if (item != null && item.UtilityType == type && item.Rarity == rarity && stacks[i].Count > 0)
+                {
+                    return item;
+                }
+            }
+
+            return null;
+        }
+
+        private void EnsurePreparedUtilityItemsValid()
+        {
+            for (int i = 0; i < preparedUtilityItems.Length; i++)
+            {
+                if (preparedUtilityItems[i] != null && HasUtilityStack(preparedUtilityItems[i]))
+                {
+                    continue;
+                }
+
+                preparedUtilityItems[i] = FindDefaultPreparedUtilityItem(QuickSlotTypes[i]);
+                manuallyPreparedUtilityItems[i] = false;
+            }
+        }
+
         private void EnsureInventoryReference()
         {
             CombatInventory currentInventory = GetComponent<CombatInventory>();
@@ -1019,7 +1533,29 @@ namespace NeonRoyale.UI
                 subscribedInventory.InventoryChanged += OnInventoryChanged;
             }
 
+            SnapshotUtilityCounts();
             inventoryDirty = true;
+        }
+
+        private void EnsureHealthReference()
+        {
+            SimpleHealth currentHealth = GetComponent<SimpleHealth>();
+            if (health == currentHealth && subscribedHealth == currentHealth)
+            {
+                return;
+            }
+
+            if (subscribedHealth != null)
+            {
+                subscribedHealth.Eliminated -= OnPlayerEliminated;
+            }
+
+            health = currentHealth;
+            subscribedHealth = health;
+            if (subscribedHealth != null)
+            {
+                subscribedHealth.Eliminated += OnPlayerEliminated;
+            }
         }
 
         private void EnsureLoadoutReference()
@@ -1031,13 +1567,108 @@ namespace NeonRoyale.UI
             }
         }
 
+        private void EnsureEnergyWeaponReference()
+        {
+            if (energyWeapon == null)
+            {
+                energyWeapon = GetComponent<EnergyWeapon>();
+            }
+        }
+
         private void OnInventoryChanged()
         {
+            PrepareFirstCollectedUtilities();
             inventoryDirty = true;
             if (selectedItem != null && !HasUtilityStack(selectedItem))
             {
                 selectedItem = null;
             }
+
+            EnsurePreparedUtilityItemsValid();
+            SnapshotUtilityCounts();
+        }
+
+        private void OnPlayerEliminated(SimpleHealth eliminatedHealth)
+        {
+            if (inventoryOpen)
+            {
+                SetInventoryOpen(false);
+            }
+        }
+
+        private void PrepareFirstCollectedUtilities()
+        {
+            if (inventory == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < QuickSlotTypes.Length; i++)
+            {
+                UtilityPickupType type = QuickSlotTypes[i];
+                int previousTotal = GetPreviousUtilityCount(i);
+                int currentTotal = inventory.GetUtilityCount(type);
+                if (previousTotal > 0 || currentTotal <= 0)
+                {
+                    continue;
+                }
+
+                if (preparedUtilityItems[i] != null && HasUtilityStack(preparedUtilityItems[i]))
+                {
+                    continue;
+                }
+
+                ItemDefinition firstCollectedItem = FindFirstCollectedUtilityItem(i, type);
+                if (firstCollectedItem != null)
+                {
+                    preparedUtilityItems[i] = firstCollectedItem;
+                    manuallyPreparedUtilityItems[i] = false;
+                }
+            }
+        }
+
+        private ItemDefinition FindFirstCollectedUtilityItem(int typeIndex, UtilityPickupType type)
+        {
+            for (int rarity = 0; rarity < 4; rarity++)
+            {
+                LootRarity lootRarity = (LootRarity)rarity;
+                int previousCount = previousUtilityCounts[typeIndex, rarity];
+                int currentCount = inventory.GetUtilityCount(type, lootRarity);
+                if (currentCount <= previousCount)
+                {
+                    continue;
+                }
+
+                ItemDefinition item = FindUtilityStackItem(type, lootRarity);
+                return item != null ? item : DefaultItemDefinitions.GetUtility(type, lootRarity);
+            }
+
+            return FindDefaultPreparedUtilityItem(type);
+        }
+
+        private void SnapshotUtilityCounts()
+        {
+            for (int typeIndex = 0; typeIndex < QuickSlotTypes.Length; typeIndex++)
+            {
+                UtilityPickupType type = QuickSlotTypes[typeIndex];
+                for (int rarity = 0; rarity < 4; rarity++)
+                {
+                    previousUtilityCounts[typeIndex, rarity] = inventory != null
+                        ? inventory.GetUtilityCount(type, (LootRarity)rarity)
+                        : 0;
+                }
+            }
+        }
+
+        private int GetPreviousUtilityCount(int typeIndex)
+        {
+            int total = 0;
+            for (int rarity = 0; rarity < 4; rarity++)
+            {
+                total += previousUtilityCounts[typeIndex, rarity];
+            }
+
+            return total;
         }
 
         private int GetUsedBackpackSlots()
@@ -1059,6 +1690,74 @@ namespace NeonRoyale.UI
                     return new Color(1f, 0.92f, 0.05f);
                 default:
                     return Color.cyan;
+            }
+        }
+
+        private static int GetQuickSlotIndex(UtilityPickupType type)
+        {
+            for (int i = 0; i < QuickSlotTypes.Length; i++)
+            {
+                if (QuickSlotTypes[i] == type)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private static int WrapIndex(int index, int count)
+        {
+            if (count <= 0)
+            {
+                return 0;
+            }
+
+            int wrapped = index % count;
+            return wrapped < 0 ? wrapped + count : wrapped;
+        }
+
+        private static Vector2 GetRectScreenCenter(RectTransform rect)
+        {
+            Vector3[] corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            return (corners[0] + corners[2]) * 0.5f;
+        }
+
+        private void ClampVirtualCursorPosition()
+        {
+            const float margin = 10f;
+            virtualCursorScreenPosition.x = Mathf.Clamp(virtualCursorScreenPosition.x, margin, Screen.width - margin);
+            virtualCursorScreenPosition.y = Mathf.Clamp(virtualCursorScreenPosition.y, margin, Screen.height - margin);
+        }
+
+        private static string GetQuickSlotLabel(UtilityPickupType type)
+        {
+            switch (type)
+            {
+                case UtilityPickupType.Medkit:
+                    return "BOT";
+                case UtilityPickupType.Shield:
+                    return "ESC";
+                case UtilityPickupType.SpeedBoost:
+                    return "VEL";
+                default:
+                    return "ITEM";
+            }
+        }
+
+        private static string GetRarityShort(LootRarity rarity)
+        {
+            switch (rarity)
+            {
+                case LootRarity.Rare:
+                    return "RAR";
+                case LootRarity.Epic:
+                    return "EPI";
+                case LootRarity.Legendary:
+                    return "LEG";
+                default:
+                    return "COM";
             }
         }
 
@@ -1118,9 +1817,41 @@ namespace NeonRoyale.UI
             button.colors = colors;
         }
 
+        private static void SetTextIfChanged(Text text, string value)
+        {
+            if (text != null && text.text != value)
+            {
+                text.text = value;
+            }
+        }
+
+        private static void SetColorIfChanged(Graphic graphic, Color color)
+        {
+            if (graphic != null && graphic.color != color)
+            {
+                graphic.color = color;
+            }
+        }
+
+        private static void SetInteractableIfChanged(Selectable selectable, bool interactable)
+        {
+            if (selectable != null && selectable.interactable != interactable)
+            {
+                selectable.interactable = interactable;
+            }
+        }
+
+        private static void SetActiveIfChanged(GameObject target, bool active)
+        {
+            if (target != null && target.activeSelf != active)
+            {
+                target.SetActive(active);
+            }
+        }
+
         private static void EnsureEventSystem()
         {
-            if (Object.FindObjectOfType<EventSystem>() != null)
+            if (Object.FindAnyObjectByType<EventSystem>() != null)
             {
                 return;
             }

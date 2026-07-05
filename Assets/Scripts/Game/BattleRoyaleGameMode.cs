@@ -56,7 +56,7 @@ namespace NeonRoyale.Game
 
         private void RegisterScenePlayers()
         {
-            SimpleHealth[] players = FindObjectsOfType<SimpleHealth>();
+            SimpleHealth[] players = FindObjectsByType<SimpleHealth>();
             foreach (SimpleHealth player in players)
             {
                 RegisterPlayer(player);
@@ -65,7 +65,7 @@ namespace NeonRoyale.Game
 
         private void EnsureAmmoSpawner()
         {
-            if (FindObjectOfType<BlasterAmmoPickupSpawner>() != null)
+            if (FindAnyObjectByType<BlasterAmmoPickupSpawner>() != null)
             {
                 return;
             }

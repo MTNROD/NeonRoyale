@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _METALLICGLOSSMAP
   - _NORMALMAP
   - _PARALLAXMAP
   m_InvalidKeywords: []
@@ -26,7 +27,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 990c6826b1746ca4e90f8770a8793ccc, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4c86a23bced67e946b5fe3c2699d5646, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -46,24 +47,24 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 52196e8941e91174fa61ccadab246692, type: 3}
+        m_Texture: {fileID: 2800000, guid: d1fec93c6f8d53e47ba4a856f4705f58, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 4cfcb70de0f713d4bb4a5b2c3c0d2bc2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 2800000, guid: 3638fbca406aaab4ebd6051177476307, type: 3}
+        m_Texture: {fileID: 2800000, guid: b7900a190d8e8b549903dc4acea1da30, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
-        m_Texture: {fileID: 2800000, guid: 950519f80eb07e94ca693e3ada967248, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1ad5e5b5158fba04288045c9c773f649, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 1
+    - _BumpScale: 0.84
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -72,15 +73,15 @@ Material:
     - _GlossyReflections: 1
     - _Metallic: 0.65
     - _Mode: 0
-    - _OcclusionStrength: 0.72
-    - _Parallax: 0.006
+    - _OcclusionStrength: 0.78
+    - _Parallax: 0.0048
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _UVSec: 0
     - _ZWrite: 1
     m_Colors:
-    - _Color: {r: 0.075, g: 0.07, b: 0.1, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

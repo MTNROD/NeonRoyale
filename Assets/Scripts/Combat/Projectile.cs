@@ -1,20 +1,38 @@
 using UnityEngine;
 using NeonRoyale.Player;
+using UnityEngine.Rendering;
 
 namespace NeonRoyale.Combat
 {
     [RequireComponent(typeof(Collider))]
     public sealed class Projectile : MonoBehaviour
     {
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
         [SerializeField] private float lifeTime = 3f;
         [SerializeField] private GameObject impactEffectPrefab;
 
         private Vector3 velocity;
         private float damage;
         private GameObject owner;
+        private LootRarity rarity = LootRarity.Common;
+        private int visualDamageMultiplier = 1;
+        private Renderer projectileRenderer;
+        private TrailRenderer trailRenderer;
+        private Light projectileLight;
+        private MaterialPropertyBlock propertyBlock;
 
         public Vector3 Velocity => velocity;
         public GameObject Owner => owner;
+
+        public void ConfigureVisuals(LootRarity projectileRarity, int damageMultiplier)
+        {
+            rarity = projectileRarity;
+            visualDamageMultiplier = Mathf.Max(1, damageMultiplier);
+            ApplyVisuals();
+        }
 
         public void Launch(Vector3 direction, float speed, float damageAmount, GameObject projectileOwner)
         {
@@ -26,7 +44,14 @@ namespace NeonRoyale.Combat
                 transform.rotation = Quaternion.LookRotation(velocity.normalized);
             }
 
+            ApplyVisuals();
             Destroy(gameObject, lifeTime);
+        }
+
+        private void Awake()
+        {
+            CacheVisuals();
+            ApplyVisuals();
         }
 
         private void Update()
@@ -42,21 +67,196 @@ namespace NeonRoyale.Combat
             }
 
             SimpleHealth health = other.GetComponentInParent<SimpleHealth>();
+            bool confirmedDamage = false;
             if (health != null)
             {
-                health.TakeDamage(damage, owner);
+                bool wasAlive = health.IsAlive;
+                float resolvedDamage = ResolveDamageForTarget(health);
+                float appliedDamage = health.ApplyDamage(resolvedDamage, owner);
+                confirmedDamage = appliedDamage > 0f;
                 if (owner != null && owner.GetComponent<LocalPlayerMarker>() != null)
                 {
-                    CombatFeedbackEvents.RaiseHitConfirmed();
+                    if (confirmedDamage)
+                    {
+                        CombatFeedbackEvents.RaiseHitConfirmed(appliedDamage, rarity, visualDamageMultiplier);
+                        PlayLocalHitConfirmImpulse(appliedDamage);
+                        if (wasAlive && !health.IsAlive)
+                        {
+                            CombatFeedbackEvents.RaiseEliminationConfirmed(health.name, appliedDamage, rarity, visualDamageMultiplier);
+                        }
+                    }
                 }
             }
 
             if (impactEffectPrefab != null)
             {
-                Instantiate(impactEffectPrefab, transform.position, Quaternion.identity);
+                Quaternion impactRotation = velocity.sqrMagnitude > 0.01f
+                    ? Quaternion.LookRotation(-velocity.normalized)
+                    : Quaternion.identity;
+                GameObject impact = Instantiate(impactEffectPrefab, transform.position, impactRotation);
+                ImpactEffect impactEffect = impact.GetComponent<ImpactEffect>();
+                if (impactEffect != null)
+                {
+                    impactEffect.Configure(rarity, visualDamageMultiplier, confirmedDamage);
+                }
             }
 
+            BlasterAudioFeedback.PlayImpactAt(transform.position, rarity, visualDamageMultiplier);
             Destroy(gameObject);
+        }
+
+        private float ResolveDamageForTarget(SimpleHealth target)
+        {
+            if (owner == null)
+            {
+                return damage;
+            }
+
+            CharacterGameplayProfile profile = owner.GetComponent<CharacterGameplayProfile>();
+            return profile != null ? damage * profile.ResolveOutgoingDamageMultiplier(target) : damage;
+        }
+
+        private void PlayLocalHitConfirmImpulse(float appliedDamage)
+        {
+            Camera mainCamera = Camera.main;
+            ThirdPersonCameraRig cameraRig = mainCamera != null ? mainCamera.GetComponent<ThirdPersonCameraRig>() : null;
+            if (cameraRig == null)
+            {
+                return;
+            }
+
+            float charge = Mathf.Clamp01((Mathf.Max(1, visualDamageMultiplier) - 1f) / 11f);
+            float damageWeight = Mathf.Clamp01(appliedDamage / 90f);
+            cameraRig.AddWeaponImpulse(Mathf.Lerp(0.08f, 0.24f, Mathf.Max(charge, damageWeight)), Mathf.Lerp(0.055f, 0.11f, charge));
+        }
+
+        private void CacheVisuals()
+        {
+            if (projectileRenderer == null)
+            {
+                projectileRenderer = GetComponentInChildren<Renderer>();
+            }
+
+            if (trailRenderer == null)
+            {
+                trailRenderer = GetComponent<TrailRenderer>();
+            }
+
+            if (projectileLight == null)
+            {
+                projectileLight = GetComponent<Light>();
+            }
+        }
+
+        private void ApplyVisuals()
+        {
+            CacheVisuals();
+            ProjectileVisualSettings settings = ProjectileVisualSettings.From(rarity, visualDamageMultiplier);
+            Color color = LootRarityStyle.GetColor(rarity);
+            Color hotColor = Color.Lerp(color, Color.white, settings.WhiteMix);
+
+            if (projectileRenderer != null)
+            {
+                if (propertyBlock == null)
+                {
+                    propertyBlock = new MaterialPropertyBlock();
+                }
+
+                Color surface = hotColor;
+                surface.a = 1f;
+                Color emission = color * settings.Emission;
+                projectileRenderer.GetPropertyBlock(propertyBlock);
+                propertyBlock.SetColor(ColorId, surface);
+                propertyBlock.SetColor(BaseColorId, surface);
+                propertyBlock.SetColor(EmissionColorId, emission);
+                projectileRenderer.SetPropertyBlock(propertyBlock);
+                projectileRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                projectileRenderer.receiveShadows = false;
+            }
+
+            if (trailRenderer != null)
+            {
+                trailRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                trailRenderer.receiveShadows = false;
+                trailRenderer.time = settings.TrailTime;
+                trailRenderer.widthCurve = new AnimationCurve(
+                    new Keyframe(0f, settings.TrailWidth),
+                    new Keyframe(0.22f, settings.TrailWidth * 0.72f),
+                    new Keyframe(1f, 0f));
+                trailRenderer.colorGradient = CreateTrailGradient(color, settings.TrailAlpha);
+                trailRenderer.numCornerVertices = 4;
+                trailRenderer.numCapVertices = 2;
+            }
+
+            if (projectileLight != null)
+            {
+                projectileLight.color = color;
+                projectileLight.intensity = settings.LightIntensity;
+                projectileLight.range = settings.LightRange;
+                projectileLight.shadows = LightShadows.None;
+            }
+        }
+
+        private static Gradient CreateTrailGradient(Color color, float alpha)
+        {
+            Gradient gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(Color.white, 0f),
+                    new GradientColorKey(Color.Lerp(color, Color.white, 0.18f), 0.18f),
+                    new GradientColorKey(color, 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(alpha, 0f),
+                    new GradientAlphaKey(alpha * 0.58f, 0.45f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            return gradient;
+        }
+
+        private readonly struct ProjectileVisualSettings
+        {
+            public ProjectileVisualSettings(
+                float trailTime,
+                float trailWidth,
+                float trailAlpha,
+                float lightIntensity,
+                float lightRange,
+                float emission,
+                float whiteMix)
+            {
+                TrailTime = trailTime;
+                TrailWidth = trailWidth;
+                TrailAlpha = trailAlpha;
+                LightIntensity = lightIntensity;
+                LightRange = lightRange;
+                Emission = emission;
+                WhiteMix = whiteMix;
+            }
+
+            public float TrailTime { get; }
+            public float TrailWidth { get; }
+            public float TrailAlpha { get; }
+            public float LightIntensity { get; }
+            public float LightRange { get; }
+            public float Emission { get; }
+            public float WhiteMix { get; }
+
+            public static ProjectileVisualSettings From(LootRarity rarity, int damageMultiplier)
+            {
+                float charge = Mathf.Clamp01((Mathf.Max(1, damageMultiplier) - 1f) / 11f);
+                float rarityWeight = rarity == LootRarity.Legendary ? 1f : rarity == LootRarity.Epic ? 0.72f : rarity == LootRarity.Rare ? 0.48f : 0.28f;
+                return new ProjectileVisualSettings(
+                    Mathf.Lerp(0.15f + rarityWeight * 0.05f, 0.34f, charge),
+                    Mathf.Lerp(0.22f + rarityWeight * 0.10f, 0.48f, charge),
+                    Mathf.Lerp(0.72f + rarityWeight * 0.12f, 1f, charge),
+                    Mathf.Lerp(1.8f + rarityWeight * 1.2f, 5.4f, charge),
+                    Mathf.Lerp(3.5f + rarityWeight * 1.4f, 7.2f, charge),
+                    Mathf.Lerp(2.6f + rarityWeight * 1.2f, 6.2f, charge),
+                    Mathf.Lerp(0.14f, 0.42f, charge));
+            }
         }
     }
 }

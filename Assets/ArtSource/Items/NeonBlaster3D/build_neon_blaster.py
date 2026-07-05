@@ -104,6 +104,35 @@ def cyl(name, loc, radius, depth, mat, rot=(math.pi / 2.0, 0.0, 0.0), vertices=4
     return obj
 
 
+def cone(name, loc, radius1, radius2, depth, mat, rot=(math.pi / 2.0, 0.0, 0.0), vertices=64, bevel=0.0, parent=None):
+    bpy.ops.mesh.primitive_cone_add(vertices=vertices, radius1=radius1, radius2=radius2, depth=depth, location=loc, rotation=rot)
+    obj = bpy.context.object
+    obj.name = name
+    apply_mat(obj, mat)
+    shade_and_bevel(obj, bevel)
+    if parent:
+        parent_to(obj, parent)
+    return obj
+
+
+def torus(name, loc, major_radius, minor_radius, mat, rot=(math.pi / 2.0, 0.0, 0.0), parent=None):
+    bpy.ops.mesh.primitive_torus_add(
+        major_segments=72,
+        minor_segments=12,
+        major_radius=major_radius,
+        minor_radius=minor_radius,
+        location=loc,
+        rotation=rot,
+    )
+    obj = bpy.context.object
+    obj.name = name
+    apply_mat(obj, mat)
+    shade_and_bevel(obj, 0.0)
+    if parent:
+        parent_to(obj, parent)
+    return obj
+
+
 def sphere(name, loc, radius, mat, scale=(1.0, 1.0, 1.0), parent=None):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=16, radius=radius, location=loc)
     obj = bpy.context.object
@@ -171,18 +200,32 @@ def build_model():
     cube("BLS_TopAngularRail", (0.0, -0.03, 0.35), (0.22, 0.62, 0.075), graphite, rot=(math.radians(-2), 0, 0), bevel=0.01, parent=root)
     cube("BLS_TopSight_Block", (0.0, -0.29, 0.45), (0.17, 0.20, 0.10), dark, rot=(math.radians(-6), 0, 0), bevel=0.012, parent=root)
     cube("BLS_TopSight_MagentaLens", (0.0, -0.36, 0.51), (0.105, 0.065, 0.03), magenta, rot=(math.radians(-6), 0, 0), bevel=0.004, parent=root)
+    cube("BLS_TopSight_FrontBrow", (0.0, -0.205, 0.507), (0.145, 0.035, 0.036), edge, rot=(math.radians(-6), 0, 0), bevel=0.004, parent=root)
+    cube("BLS_V2_Receiver_LeftShoulderPlate", (-0.135, -0.01, 0.312), (0.055, 0.54, 0.05), edge, rot=(0.0, 0.0, math.radians(-4)), bevel=0.004, parent=root)
+    cube("BLS_V2_Receiver_RightShoulderPlate", (0.135, -0.01, 0.312), (0.055, 0.54, 0.05), edge, rot=(0.0, 0.0, math.radians(4)), bevel=0.004, parent=root)
+    neon_strip("BLS_V2_TopSpine_CenterCore", (0.0, 0.13, 0.455), (0.044, 0.42, 0.021), cyan, parent=root)
+    neon_strip("BLS_V2_TopSpine_RearMagentaCell", (0.0, -0.36, 0.54), (0.076, 0.060, 0.026), magenta, rot=(math.radians(-6), 0, 0), parent=root)
 
     # Barrel and muzzle assembly.
     cyl("Blaster Barrel", (0.0, 0.64, 0.16), 0.115, 0.36, dark, vertices=64, bevel=0.004, parent=root)
     cyl("BLS_Barrel_InnerCore", (0.0, 0.69, 0.16), 0.072, 0.42, graphite, vertices=48, bevel=0.003, parent=root)
     cyl("BLS_Barrel_CutEdgeFront", (0.0, 0.80, 0.16), 0.128, 0.035, edge, vertices=64, bevel=0.002, parent=root)
     cyl("BLS_Barrel_CutEdgeRear", (0.0, 0.50, 0.16), 0.127, 0.03, edge, vertices=64, bevel=0.002, parent=root)
+    cone("BLS_V2_Barrel_TaperedBlastCone", (0.0, 0.755, 0.16), 0.108, 0.146, 0.13, graphite, vertices=64, bevel=0.003, parent=root)
     cyl("BLS_Muzzle_OuterRing", (0.0, 0.88, 0.16), 0.155, 0.11, dark, vertices=64, bevel=0.006, parent=root)
     cyl("BLS_Muzzle_ArmorCollar", (0.0, 0.835, 0.16), 0.176, 0.045, graphite, vertices=64, bevel=0.004, parent=root)
     cyl("BLS_Muzzle_InnerSteelBezel", (0.0, 0.975, 0.16), 0.099, 0.021, edge, vertices=64, bevel=0.0015, parent=root)
     cyl("BLS_Muzzle_CyanRing", (0.0, 0.935, 0.16), 0.122, 0.025, cyan, vertices=64, bevel=0.002, parent=root)
     cyl("BLS_Muzzle_MagentaEmitter", (0.0, 0.965, 0.16), 0.082, 0.055, magenta, vertices=64, bevel=0.002, parent=root)
+    torus("BLS_V2_Muzzle_OuterCutRing", (0.0, 0.995, 0.16), 0.119, 0.014, edge, parent=root)
+    torus("BLS_V2_Muzzle_CyanHaloRing", (0.0, 1.006, 0.16), 0.082, 0.009, cyan, parent=root)
+    torus("BLS_V2_Muzzle_InnerMagentaRing", (0.0, 1.018, 0.16), 0.052, 0.010, magenta, parent=root)
     sphere("BLS_Muzzle_EnergyOrb", (0.0, 0.995, 0.16), 0.052, magenta, scale=(1.0, 0.55, 1.0), parent=root)
+    cube("BLS_V2_Muzzle_TopArmorJaw", (0.0, 0.88, 0.305), (0.245, 0.19, 0.046), graphite, rot=(math.radians(-2), 0, 0), bevel=0.008, parent=root)
+    cube("BLS_V2_Muzzle_BottomArmorJaw", (0.0, 0.88, 0.015), (0.235, 0.17, 0.041), graphite, rot=(math.radians(2), 0, 0), bevel=0.008, parent=root)
+    for side in [-1, 1]:
+        cube(f"BLS_V2_Muzzle_SideJaw_{side:+d}", (side * 0.18, 0.88, 0.16), (0.045, 0.18, 0.215), graphite, rot=(0.0, 0.0, side * math.radians(5)), bevel=0.007, parent=root)
+        neon_strip(f"BLS_V2_Muzzle_SideCyanPin_{side:+d}", (side * 0.205, 0.915, 0.25), (0.014, 0.115, 0.022), cyan, parent=root)
     for i, z in enumerate([0.055, 0.265]):
         cube(f"BLS_Barrel_TopReliefCut_{i+1}", (0.0, 0.64, z), (0.19, 0.25, 0.022), graphite, bevel=0.004, parent=root)
     for side in [-1, 1]:
@@ -203,6 +246,13 @@ def build_model():
     cyl("BLS_EnergyTube_Core", (0.0, 0.06, 0.055), 0.044, 0.48, magenta, vertices=32, bevel=0.0, parent=root)
     for i, y in enumerate([-0.14, 0.02, 0.18]):
         cyl(f"BLS_EnergyTube_RetentionRing_{i+1}", (0.0, y, 0.055), 0.092, 0.035, graphite, vertices=48, bevel=0.002, parent=root)
+        torus(f"BLS_V2_EnergyTube_CutRing_{i+1}", (0.0, y + 0.019, 0.055), 0.085, 0.0055, edge, parent=root)
+    for side in [-1, 1]:
+        cube(f"BLS_V2_EnergyCage_SideRail_{side:+d}", (side * 0.104, 0.045, 0.055), (0.015, 0.48, 0.028), edge, bevel=0.002, parent=root)
+    cube("BLS_V2_EnergyCage_TopRail", (0.0, 0.045, 0.145), (0.17, 0.45, 0.020), edge, bevel=0.002, parent=root)
+    cube("BLS_V2_EnergyCage_BottomRail", (0.0, 0.045, -0.036), (0.15, 0.39, 0.018), edge, bevel=0.002, parent=root)
+    for i, y in enumerate([-0.205, -0.075, 0.085, 0.235]):
+        neon_strip(f"BLS_V2_EnergyTube_MagentaPulse_{i+1}", (0.0, y, 0.055), (0.064, 0.016, 0.064), magenta, parent=root)
 
     # External capsules keep the magenta power chamber readable from gameplay camera angles.
     for side in [-1, 1]:
@@ -223,7 +273,12 @@ def build_model():
         cube(f"BLS_SideArmor_FrontRaisedLip_{side:+d}", (sx + side * 0.025, 0.39, 0.322), (0.028, 0.27, 0.025), edge, bevel=0.0025, parent=root)
         cube(f"BLS_SideArmor_LowerSkid_{side:+d}", (sx + side * 0.018, 0.06, -0.065), (0.026, 0.44, 0.034), edge, bevel=0.0025, parent=root)
         cube(f"BLS_SideVentPanel_{side:+d}", (sx, 0.41, 0.065), (0.05, 0.25, 0.12), dark, bevel=0.006, parent=root)
+        cube(f"BLS_V2_RearWingArmor_{side:+d}", (sx + side * 0.014, -0.42, 0.245), (0.06, 0.24, 0.18), dark, rot=(0.0, 0.0, side * math.radians(7)), bevel=0.008, parent=root)
+        cube(f"BLS_V2_RearWing_CyanCap_{side:+d}", (sx + side * 0.046, -0.535, 0.185), (0.021, 0.075, 0.19), cyan, bevel=0.003, parent=root)
+        cube(f"BLS_V2_SidePanel_BevelInset_{side:+d}", (sx + side * 0.035, 0.075, 0.188), (0.022, 0.36, 0.16), dark, rot=(0.0, 0.0, side * math.radians(-4)), bevel=0.003, parent=root)
+        triangle_prism(f"BLS_V2_RarityTriangle_Backplate_{side:+d}", sx + side * 0.018, -0.34, 0.225, 0.162, 0.015, edge, root)
         triangle_prism(f"BLS_RarityTriangle_Emblem_{side:+d}", sx + side * 0.026, -0.34, 0.225, 0.108, 0.018, magenta, root)
+        triangle_prism(f"BLS_V2_RarityTriangle_InnerShadow_{side:+d}", sx + side * 0.040, -0.34, 0.225, 0.057, 0.010, dark, root)
 
         # Front chevrons.
         for i, y in enumerate([0.38, 0.48, 0.58]):
@@ -288,10 +343,13 @@ def build_model():
     cube("BLS_PistolGrip_Main", (0.0, -0.33, -0.28), (0.19, 0.20, 0.50), grip, rot=(math.radians(-12), 0, 0), bevel=0.018, parent=root)
     cube("BLS_PistolGrip_Backstrap", (0.0, -0.40, -0.28), (0.21, 0.04, 0.48), graphite, rot=(math.radians(-12), 0, 0), bevel=0.008, parent=root)
     cube("BLS_PistolGrip_BaseMagenta", (0.0, -0.37, -0.55), (0.24, 0.18, 0.07), magenta, rot=(math.radians(-12), 0, 0), bevel=0.01, parent=root)
+    cube("BLS_V2_Grip_MagwellSteelHeel", (0.0, -0.335, -0.595), (0.255, 0.205, 0.038), edge, rot=(math.radians(-12), 0, 0), bevel=0.006, parent=root)
     for i, z in enumerate([-0.12, -0.19, -0.26, -0.33, -0.40]):
         cube(f"BLS_Grip_Rib_{i+1}", (0.0, -0.43, z), (0.205, 0.035, 0.018), edge, rot=(math.radians(-12), 0, 0), bevel=0.003, parent=root)
     for side in [-1, 1]:
         neon_strip(f"BLS_Grip_CyanTrace_{side:+d}", (side * 0.11, -0.34, -0.30), (0.018, 0.035, 0.31), cyan, rot=(math.radians(-12), 0, 0), parent=root)
+        cube(f"BLS_V2_Grip_SidePalmPlate_{side:+d}", (side * 0.098, -0.315, -0.302), (0.023, 0.105, 0.255), graphite, rot=(math.radians(-12), 0, side * math.radians(2)), bevel=0.005, parent=root)
+        neon_strip(f"BLS_V2_Grip_MagentaHeelTrace_{side:+d}", (side * 0.122, -0.34, -0.53), (0.015, 0.105, 0.025), magenta, rot=(math.radians(-12), 0, 0), parent=root)
     cube("BLS_Trigger", (0.0, -0.18, -0.13), (0.055, 0.065, 0.16), dark, rot=(math.radians(-12), 0, 0), bevel=0.006, parent=root)
     cube("BLS_TriggerGuard_Front", (0.0, -0.10, -0.15), (0.052, 0.045, 0.18), graphite, rot=(math.radians(4), 0, 0), bevel=0.006, parent=root)
     cube("BLS_TriggerGuard_Bottom", (0.0, -0.19, -0.24), (0.055, 0.20, 0.045), graphite, rot=(math.radians(-5), 0, 0), bevel=0.006, parent=root)

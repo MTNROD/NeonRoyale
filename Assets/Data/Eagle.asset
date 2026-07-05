@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 3
   displayName: Aguila
-  shortDescription: Veloz, elegante y precisa.
+  shortDescription: 'Piloto veloz: velocidad, precision y reaccion.'
+  faunaClass: 1
+  abilityRole: 3
+  abilitySummary: 'Pasiva: mejor precision mientras se mueve y menor penalizacion
+    al apuntar.'
   prefab: {fileID: 7578009096037896593, guid: fd0bbd68120a471438b885dde21607e7, type: 3}
   primaryNeonColor: {r: 0, g: 0.85, b: 1, a: 1}
   secondaryNeonColor: {r: 1, g: 0.88, b: 0.1, a: 1}
-  maxHealth: 85
-  moveSpeed: 7
-  sprintSpeed: 10.5
+  maxHealth: 84
+  moveSpeed: 7.25
+  sprintSpeed: 10.9

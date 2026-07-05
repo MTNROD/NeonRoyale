@@ -1,4 +1,5 @@
 using System;
+using NeonRoyale.Player;
 using UnityEngine;
 
 namespace NeonRoyale.Combat
@@ -87,6 +88,14 @@ namespace NeonRoyale.Combat
 
         public bool GrantWeapon(Projectile projectileOverride, GameObject flashOverride, LootRarity rarity)
         {
+            NeonBlasterStats stats = NeonBlasterBalance.GetStats(rarity);
+            return GrantWeapon(projectileOverride, flashOverride, rarity, stats.MagazineSize);
+        }
+
+        public bool GrantWeapon(Projectile projectileOverride, GameObject flashOverride, LootRarity rarity, int magazineAmmo)
+        {
+            bool hadPreviousWeapon = HasWeapon;
+            LootRarity previousRarity = hadPreviousWeapon ? CurrentRarity : rarity;
             if (projectileOverride != null)
             {
                 projectilePrefab = projectileOverride;
@@ -103,7 +112,7 @@ namespace NeonRoyale.Combat
             }
 
             CurrentStats = NeonBlasterBalance.GetStats(rarity);
-            currentMagazineAmmo = CurrentStats.MagazineSize;
+            currentMagazineAmmo = Mathf.Clamp(magazineAmmo, 0, CurrentStats.MagazineSize);
             HasWeapon = true;
             ResolveEquippedVisualReference(true);
             weapon = GetComponent<EnergyWeapon>();
@@ -124,6 +133,16 @@ namespace NeonRoyale.Combat
             }
 
             AmmoChanged?.Invoke();
+            if (IsLocalPlayerLoadout())
+            {
+                CombatFeedbackEvents.RaiseWeaponEquipped(
+                    CurrentStats.Rarity,
+                    previousRarity,
+                    hadPreviousWeapon,
+                    currentMagazineAmmo,
+                    reserveAmmo);
+            }
+
             return true;
         }
 
@@ -171,8 +190,21 @@ namespace NeonRoyale.Combat
 
         public bool TryReload()
         {
-            if (!HasWeapon || reserveAmmo <= 0 || currentMagazineAmmo >= MaxMagazineAmmo)
+            if (!HasWeapon)
             {
+                RaiseReloadFeedback(false, "SIN ARMA", 0);
+                return false;
+            }
+
+            if (currentMagazineAmmo >= MaxMagazineAmmo)
+            {
+                RaiseReloadFeedback(false, "CARGADOR LLENO", 0);
+                return false;
+            }
+
+            if (reserveAmmo <= 0)
+            {
+                RaiseReloadFeedback(false, "RESERVA VACIA", 0);
                 return false;
             }
 
@@ -181,24 +213,66 @@ namespace NeonRoyale.Combat
             currentMagazineAmmo += loaded;
             reserveAmmo -= loaded;
             AmmoChanged?.Invoke();
+            RaiseReloadFeedback(true, "RECARGADA", loaded);
+            if (visualController != null)
+            {
+                visualController.PlayReloadPulse(loaded);
+            }
+
+            PlayLocalReloadCameraImpulse(loaded);
+
+            BlasterAudioFeedback feedback = BlasterAudioFeedback.Ensure(gameObject);
+            if (feedback != null)
+            {
+                feedback.PlayReload(CurrentRarity);
+            }
+
             return loaded > 0;
         }
 
         public bool CanReplaceWith(LootRarity pickupRarity)
         {
-            if (!HasWeapon)
+            return true;
+        }
+
+        private void RaiseReloadFeedback(bool success, string message, int loaded)
+        {
+            if (!IsLocalPlayerLoadout())
             {
-                return true;
+                return;
             }
 
-            int pickupRank = (int)pickupRarity;
-            int currentRank = (int)CurrentRarity;
-            if (pickupRank > currentRank)
+            CombatFeedbackEvents.RaiseReloaded(
+                success,
+                message,
+                CurrentRarity,
+                loaded,
+                currentMagazineAmmo,
+                MaxMagazineAmmo,
+                reserveAmmo);
+        }
+
+        private bool IsLocalPlayerLoadout()
+        {
+            return GetComponent<LocalPlayerMarker>() != null;
+        }
+
+        private void PlayLocalReloadCameraImpulse(int loadedRounds)
+        {
+            if (!IsLocalPlayerLoadout())
             {
-                return true;
+                return;
             }
 
-            return pickupRank < currentRank && IsOutOfAllAmmo;
+            Camera mainCamera = Camera.main;
+            ThirdPersonCameraRig cameraRig = mainCamera != null ? mainCamera.GetComponent<ThirdPersonCameraRig>() : null;
+            if (cameraRig == null)
+            {
+                return;
+            }
+
+            float loadedWeight = Mathf.Clamp01(loadedRounds / 12f);
+            cameraRig.AddWeaponImpulse(Mathf.Lerp(0.12f, 0.28f, loadedWeight), 0.12f);
         }
 
         private void SetVisualActive(bool active)

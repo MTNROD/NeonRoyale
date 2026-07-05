@@ -1,6 +1,6 @@
 # Neon Blaster 3D
 
-Primera version fisica del arma para Neon Royale.
+Modelo fisico procedural de la Neon Blaster para Neon Royale.
 
 ## Archivos
 
@@ -22,10 +22,11 @@ Primera version fisica del arma para Neon Royale.
 - Integracion runtime: `NeonBlasterModelVisual` carga `Resources/Items/World/Blaster/NR_Item_NeonBlaster_Physical`.
 - El arma equipada conserva el root `Equipped Energy Blaster` para recoil/aim.
 - Los pickups de suelo conservan su trigger/luz y reemplazan visualmente las primitivas por el FBX.
-- Los emisivos se tintan por rareza usando `LootRarityStyle`.
+- Los colores base de la blaster se mantienen en el modelo fisico; la rareza vive en auras, glow de pickup y particulas para no tapar la pintura base.
 - Integracion tipo MedKit: `BlasterWorldPrefabBuilder` genera prefabs en `Resources/Items/World/Blaster/Visuals`, `Pickups` y `Materials`.
 - Instalacion existente: `BlasterVisualInstaller` actualiza los 6 personajes y los pickups de `NeonDistrict`.
 - `Build Prototype Scenes` ahora asegura prefabs de blaster y ejecuta `BlasterVisualInstaller` al terminar.
+- Los pickups por rareza usan un holograma 3D escalonado: comun hex, raro hex + scan arcs, epico hex + burst, legendario doble hex + star flares.
 
 ## Direccion visual
 
@@ -34,6 +35,7 @@ Primera version fisica del arma para Neon Royale.
 - Camara lateral magenta visible para reforzar lectura de arma energetica.
 - Emblema triangular lateral para conectar con las rarezas de inventario.
 - Pase Substance-ready: paneles extra, seams, micro-bolts, disipadores, grip grooves y UV smart-project por pieza.
+- Pase v2: muzzle con anillos/mandibulas, jaula del tubo de energia, placas laterales por capas, sight superior reforzado y grip con heel/palm plates.
 
 ## Siguiente pase sugerido
 

@@ -70,12 +70,21 @@ MonoBehaviour:
   projectilePrefab: {fileID: 5553812408683770212, guid: 44e36baeb84a52c418a90a61f861fc7a, type: 3}
   muzzleFlashPrefab: {fileID: 8033532319030436232, guid: 6ff85461b5e15474e81bea1df821311e, type: 3}
   rarity: 1
+  magazineAmmo: -1
   visualRoot: {fileID: 9130156551865701336}
   pickupLight: {fileID: 6165342691975503368}
+  respawnAfterCollect: 0
   respawnDelay: 18
   rotateSpeed: 80
   bobHeight: 0.18
   bobSpeed: 2.4
+  swappedPickupLockDuration: 0.45
+  droppedOwnerIgnoreDuration: 0.7
+  droppedThrowDistance: 1.55
+  droppedSettleDuration: 0.28
+  droppedArcHeight: 0.55
+  droppedSpinBoostSpeed: 420
+  droppedSpinBoostDuration: 0.72
 --- !u!1001 &7339313741067227194
 PrefabInstance:
   m_ObjectHideFlags: 0

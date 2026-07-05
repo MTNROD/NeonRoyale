@@ -14,10 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 4
   displayName: Tiburon
-  shortDescription: Agresivo, deportivo y atrevido.
+  shortDescription: 'Surfista agresivo: presion, movilidad e impacto.'
+  faunaClass: 2
+  abilityRole: 4
+  abilitySummary: 'Pasiva: gana hasta 8% de dano a corta distancia.'
   prefab: {fileID: 4064362019141980270, guid: 3d0de7c500d68f74880018217821126d, type: 3}
   primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
   secondaryNeonColor: {r: 0.05, g: 0.25, b: 0.85, a: 1}
-  maxHealth: 105
-  moveSpeed: 6.3
-  sprintSpeed: 9.4
+  maxHealth: 110
+  moveSpeed: 6.55
+  sprintSpeed: 9.7
