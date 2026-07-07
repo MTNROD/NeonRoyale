@@ -1,0 +1,23 @@
+{
+    "asset": "0f55bb1140363cb48890dc31e5b50b0c",
+    "fileName": "019f3d7e-9524-73be-91ed-f59e96222312.glb",
+    "prompt": "Separate pants asset only: black urban cargo jogger pants with elastic waistband, pockets, fabric wrinkles, cyan and magenta neon side stripes, gold wallet chain attachment. No body and no shoes. Modular game-ready 3D clothing piece shaped to fit short robust panda legs.",
+    "negativePrompt": "",
+    "model": "model3d-hunyuan-3d-pro-3-1",
+    "modelName": "Hunyuan 3D 3.1 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "11338bcc01087134c88e3a5ba9b73963",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

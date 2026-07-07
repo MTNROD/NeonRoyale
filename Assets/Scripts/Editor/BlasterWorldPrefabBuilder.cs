@@ -23,9 +23,11 @@ namespace NeonRoyale.EditorTools
         private const string ProjectilePrefabPath = "Assets/Prefabs/Combat/EnergyProjectile.prefab";
         private const string MuzzleFlashPrefabPath = "Assets/Prefabs/Combat/MuzzleFlash.prefab";
         private const float WorldTargetLength = 1.08f;
-        private const float EquippedTargetLength = 1.22f;
+        private const float EquippedTargetLength = 0.72f;
         private const float WorldBottomHeight = 0.22f;
         private const float EquippedBottomHeight = -0.08f;
+        private const float PickupVisualScale = 0.62f;
+        private const float PickupTriggerRadius = 0.86f;
         private static readonly Quaternion ModelUnityRotation = Quaternion.Euler(-90f, 180f, 0f);
 
         [InitializeOnLoadMethod]
@@ -616,7 +618,7 @@ namespace NeonRoyale.EditorTools
 
             SphereCollider trigger = root.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
-            trigger.radius = 1.35f;
+            trigger.radius = PickupTriggerRadius;
 
             GameObject visualRoot = PrefabUtility.InstantiatePrefab(visualPrefab) as GameObject;
             if (visualRoot == null)
@@ -628,7 +630,7 @@ namespace NeonRoyale.EditorTools
             visualRoot.transform.SetParent(root.transform);
             visualRoot.transform.localPosition = Vector3.zero;
             visualRoot.transform.localRotation = Quaternion.identity;
-            visualRoot.transform.localScale = Vector3.one;
+            visualRoot.transform.localScale = Vector3.one * PickupVisualScale;
 
             Light pickupLight = visualRoot.GetComponentInChildren<Light>(true);
             Projectile projectilePrefab = AssetDatabase.LoadAssetAtPath<Projectile>(ProjectilePrefabPath);
@@ -642,7 +644,7 @@ namespace NeonRoyale.EditorTools
             serializedPickup.FindProperty("pickupLight").objectReferenceValue = pickupLight;
             serializedPickup.FindProperty("respawnDelay").floatValue = 18f;
             serializedPickup.FindProperty("rotateSpeed").floatValue = 80f;
-            serializedPickup.FindProperty("bobHeight").floatValue = 0.18f;
+            serializedPickup.FindProperty("bobHeight").floatValue = 0.1f;
             serializedPickup.FindProperty("bobSpeed").floatValue = 2.4f;
             serializedPickup.ApplyModifiedPropertiesWithoutUndo();
 

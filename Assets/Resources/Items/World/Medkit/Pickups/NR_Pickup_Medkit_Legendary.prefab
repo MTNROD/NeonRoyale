@@ -25,6 +25,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1291412278819171382}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -32,7 +33,6 @@ Transform:
   m_Children:
   - {fileID: 985694649836413840}
   m_Father: {fileID: 0}
-  m_RootOrder: 14
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &504426691202761181
 BoxCollider:
@@ -53,8 +53,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.75, y: 0.95, z: 1.35}
-  m_Center: {x: 0, y: 0.38, z: 0}
+  m_Size: {x: 0.98, y: 0.58, z: 0.78}
+  m_Center: {x: 0, y: 0.22, z: 0}
 --- !u!114 &4736005499390613692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66,7 +66,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c52e811edc971714184fd34160239f59, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.UtilityPickup
   pickupType: 0
   rarity: 3
   itemDefinition: {fileID: 11400000, guid: e3f205b199cf18745b2eab2941c5fbee, type: 2}
@@ -74,7 +74,7 @@ MonoBehaviour:
   pickupLight: {fileID: 8659484473752301048}
   respawnDelay: 22
   rotateSpeed: 68
-  bobHeight: 0.12
+  bobHeight: 0.08
   bobSpeed: 2.25
 --- !u!1001 &3652094917605446534
 PrefabInstance:
@@ -89,8 +89,16 @@ PrefabInstance:
       value: Visual Root
       objectReference: {fileID: 0}
     - target: {fileID: 4540539874924654614, guid: 53c701c0f1c68044ca0f26c172db8fb5, type: 3}
-      propertyPath: m_RootOrder
-      value: -1
+      propertyPath: m_LocalScale.x
+      value: 0.52
+      objectReference: {fileID: 0}
+    - target: {fileID: 4540539874924654614, guid: 53c701c0f1c68044ca0f26c172db8fb5, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.52
+      objectReference: {fileID: 0}
+    - target: {fileID: 4540539874924654614, guid: 53c701c0f1c68044ca0f26c172db8fb5, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.52
       objectReference: {fileID: 0}
     - target: {fileID: 4540539874924654614, guid: 53c701c0f1c68044ca0f26c172db8fb5, type: 3}
       propertyPath: m_LocalPosition.x

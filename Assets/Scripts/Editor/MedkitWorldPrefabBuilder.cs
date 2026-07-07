@@ -20,6 +20,7 @@ namespace NeonRoyale.EditorTools
         private const string AuraRingMeshPath = MeshesFolder + "/NR_Medkit_AuraRing.asset";
         private const float TargetModelWidth = 1.42f;
         private const float TargetModelBottomHeight = 0.14f;
+        private const float PickupVisualScale = 0.52f;
 
         [InitializeOnLoadMethod]
         private static void QueueOpenEditorBuildIfMissing()
@@ -359,8 +360,8 @@ namespace NeonRoyale.EditorTools
 
             BoxCollider trigger = root.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.center = new Vector3(0f, 0.38f, 0f);
-            trigger.size = new Vector3(1.75f, 0.95f, 1.35f);
+            trigger.center = new Vector3(0f, 0.22f, 0f);
+            trigger.size = new Vector3(0.98f, 0.58f, 0.78f);
 
             GameObject visualRoot = PrefabUtility.InstantiatePrefab(visualPrefab) as GameObject;
             if (visualRoot == null)
@@ -372,7 +373,7 @@ namespace NeonRoyale.EditorTools
             visualRoot.transform.SetParent(root.transform);
             visualRoot.transform.localPosition = Vector3.zero;
             visualRoot.transform.localRotation = Quaternion.identity;
-            visualRoot.transform.localScale = Vector3.one;
+            visualRoot.transform.localScale = Vector3.one * PickupVisualScale;
 
             Light pickupLight = visualRoot.GetComponentInChildren<Light>(true);
             UtilityPickup pickup = root.AddComponent<UtilityPickup>();
@@ -381,7 +382,7 @@ namespace NeonRoyale.EditorTools
             SerializedObject serializedPickup = new SerializedObject(pickup);
             serializedPickup.FindProperty("respawnDelay").floatValue = 22f;
             serializedPickup.FindProperty("rotateSpeed").floatValue = 68f;
-            serializedPickup.FindProperty("bobHeight").floatValue = 0.12f;
+            serializedPickup.FindProperty("bobHeight").floatValue = 0.08f;
             serializedPickup.FindProperty("bobSpeed").floatValue = 2.25f;
             serializedPickup.ApplyModifiedPropertiesWithoutUndo();
 

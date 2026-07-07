@@ -25,8 +25,8 @@ namespace NeonRoyale.Combat
 
         public const string EquippedVisualName = "Equipped Energy Blaster";
 
-        private static readonly Vector3 HipPosition = new Vector3(0.78f, 1.24f, 0.54f);
-        private static readonly Vector3 AimPosition = new Vector3(0.72f, 1.34f, 0.78f);
+        private static readonly Vector3 DefaultHipPosition = new Vector3(0.62f, 0.98f, 0.52f);
+        private static readonly Vector3 DefaultAimPosition = new Vector3(0.56f, 1.08f, 0.76f);
         private static readonly Vector3 HipEuler = new Vector3(6f, -8f, -4f);
         private static readonly Vector3 AimEuler = new Vector3(0f, -3f, -2f);
         private static readonly Vector3 ChargeMuzzlePosition = new Vector3(0.56f, 0.08f, -0.10f);
@@ -36,6 +36,7 @@ namespace NeonRoyale.Combat
         private ThirdPersonMotor motor;
         private EnergyWeapon subscribedWeapon;
         private LocalPlayerMarker localPlayer;
+        private CharacterBodyPhysics bodyPhysics;
         private NeonBlasterModelVisual physicalModel;
         private BlasterRarityVisual rarityVisual;
         private BlasterEquippedRarityAura equippedAura;
@@ -127,7 +128,7 @@ namespace NeonRoyale.Combat
             UpdateLegendaryReleaseBurst();
 
             Vector2 lookSway = ReadLocalLookSway();
-            Vector3 targetPosition = Vector3.Lerp(HipPosition, AimPosition, aimBlend);
+            Vector3 targetPosition = Vector3.Lerp(ResolveHipPosition(), ResolveAimPosition(), aimBlend);
             targetPosition += new Vector3(-lookSway.x, -lookSway.y - reloadPulse * 0.018f, -recoil * recoilKick - fireImpulse * 0.055f);
 
             Vector3 targetEuler = Vector3.Lerp(HipEuler, AimEuler, aimBlend);
@@ -220,10 +221,60 @@ namespace NeonRoyale.Combat
                 weaponRoot.SetParent(transform);
             }
 
-            weaponRoot.localPosition = HipPosition;
+            weaponRoot.localPosition = ResolveHipPosition();
             weaponRoot.localRotation = Quaternion.Euler(HipEuler);
             weaponRoot.localScale = Vector3.one;
             return weaponRoot.gameObject;
+        }
+
+        private Vector3 ResolveHipPosition()
+        {
+            if (bodyPhysics == null)
+            {
+                bodyPhysics = GetComponent<CharacterBodyPhysics>();
+            }
+
+            if (bodyPhysics != null)
+            {
+                float radius = Mathf.Max(0.05f, bodyPhysics.ColliderRadius);
+                float height = Mathf.Max(0.9f, bodyPhysics.VisualHeightMeters);
+                return new Vector3(radius + 0.24f, Mathf.Clamp(height * 0.56f, 0.78f, 1.18f), radius + 0.14f);
+            }
+
+            CharacterController controller = GetComponent<CharacterController>();
+            if (controller != null)
+            {
+                float radius = Mathf.Max(0.05f, controller.radius);
+                float height = Mathf.Max(0.9f, controller.height);
+                return new Vector3(radius + 0.24f, Mathf.Clamp(height * 0.56f, 0.78f, 1.18f), radius + 0.14f);
+            }
+
+            return DefaultHipPosition;
+        }
+
+        private Vector3 ResolveAimPosition()
+        {
+            if (bodyPhysics == null)
+            {
+                bodyPhysics = GetComponent<CharacterBodyPhysics>();
+            }
+
+            if (bodyPhysics != null)
+            {
+                float radius = Mathf.Max(0.05f, bodyPhysics.ColliderRadius);
+                float height = Mathf.Max(0.9f, bodyPhysics.VisualHeightMeters);
+                return new Vector3(radius + 0.18f, Mathf.Clamp(height * 0.62f, 0.9f, 1.3f), radius + 0.38f);
+            }
+
+            CharacterController controller = GetComponent<CharacterController>();
+            if (controller != null)
+            {
+                float radius = Mathf.Max(0.05f, controller.radius);
+                float height = Mathf.Max(0.9f, controller.height);
+                return new Vector3(radius + 0.18f, Mathf.Clamp(height * 0.62f, 0.9f, 1.3f), radius + 0.38f);
+            }
+
+            return DefaultAimPosition;
         }
 
         public void ForceShow(LootRarity rarity)

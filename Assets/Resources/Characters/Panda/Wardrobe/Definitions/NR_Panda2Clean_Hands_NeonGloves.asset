@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a43f30ea9c23462479f3ca9672210be8, type: 3}
+  m_Name: NR_Panda2Clean_Hands_NeonGloves
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Core.WardrobePieceDefinition
+  pieceId: wardrobe.panda.panda2clean.hands_neon_gloves
+  displayName: Guantes neon
+  shortDescription: Guantes tomados directamente de la carpeta Panda2.
+  characterFit: 0
+  slot: 4
+  prefab: {fileID: 3634265247738558848, guid: a55ff946e799dd04594003b4ceee5bc4, type: 3}
+  prefabResourcePath: Characters/Panda/Wardrobe/Prefabs/NR_Panda2Clean_Hands_NeonGloves
+  localPositionOffset: {x: 0, y: 0, z: 0}
+  localEulerOffset: {x: 0, y: 0, z: 0}
+  localScale: {x: 1, y: 1, z: 1}
+  hideRendererNameContains:
+  - NR_Panda_Body_Hands
+  prototypeOnly: 1

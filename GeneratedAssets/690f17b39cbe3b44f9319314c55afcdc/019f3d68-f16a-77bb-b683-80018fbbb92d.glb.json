@@ -1,0 +1,23 @@
+{
+    "asset": "690f17b39cbe3b44f9319314c55afcdc",
+    "fileName": "019f3d68-f16a-77bb-b683-80018fbbb92d.glb",
+    "prompt": "Stylized anthropomorphic panda base body mannequin for a third person Unity action game, friendly strong leader proportions, 1.75 meter heroic game character, black and white panda fur, neutral A-pose or relaxed T-pose, no clothes, no accessories, clean full body 3D mesh, game-ready proportions, readable silhouette, centered pivot at feet.",
+    "negativePrompt": "",
+    "model": "model3d-hunyuan-3d-pro-3-1",
+    "modelName": "Hunyuan 3D 3.1 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "d544a4ad525b15f4e9aa5d796a955763",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

@@ -41,7 +41,13 @@ namespace NeonRoyale.Bootstrap
                 return;
             }
 
-            for (int i = 0; i < botCount; i++)
+            int botsToSpawn = CharacterSelectionState.ResolveBotCount(botCount);
+            if (botsToSpawn <= 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < botsToSpawn; i++)
             {
                 CharacterDefinition definition = PickBotCharacter(i);
                 if (definition == null || definition.prefab == null)
@@ -51,7 +57,7 @@ namespace NeonRoyale.Bootstrap
 
                 Vector3 requestedPosition = i < PreferredSpawnPositions.Length
                     ? PreferredSpawnPositions[i]
-                    : GetFallbackSpawnPosition(i);
+                    : GetFallbackSpawnPosition(i, botsToSpawn);
                 Vector3 position = randomizeSpawn
                     ? MatchSpawnResolver.FindRandomSpawn(spawnCenter, spawnRadius, requestedPosition, minimumSpawnSeparation, maximumSpawnHeight)
                     : MatchSpawnResolver.ResolveNearestValidSpawn(requestedPosition, maximumSpawnHeight, minimumSpawnSeparation);
@@ -62,7 +68,9 @@ namespace NeonRoyale.Bootstrap
 
                 GameObject bot = Instantiate(definition.prefab, position, Quaternion.identity);
                 bot.name = "Bot_" + definition.displayName;
+                CharacterBodyPhysics.Ensure(bot, definition);
                 ConfigureGameplayProfile(bot, definition);
+                ConfigureActiveAbility(bot, definition);
 
                 ThirdPersonMotor motor = bot.GetComponent<ThirdPersonMotor>();
                 if (motor != null)
@@ -78,6 +86,11 @@ namespace NeonRoyale.Bootstrap
                 if (projectile == null && existingWeapon != null)
                 {
                     projectile = existingWeapon.ProjectilePrefab;
+                }
+
+                if (loadout != null)
+                {
+                    loadout.ClearWeapon();
                 }
 
                 if (existingWeapon != null)
@@ -118,9 +131,9 @@ namespace NeonRoyale.Bootstrap
             }
         }
 
-        private Vector3 GetFallbackSpawnPosition(int index)
+        private Vector3 GetFallbackSpawnPosition(int index, int totalBots)
         {
-            float angle = (360f / Mathf.Max(1, botCount)) * index * Mathf.Deg2Rad;
+            float angle = (360f / Mathf.Max(1, totalBots)) * index * Mathf.Deg2Rad;
             return new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnRadius;
         }
 
@@ -160,8 +173,8 @@ namespace NeonRoyale.Bootstrap
             agent.angularSpeed = 720f;
             agent.acceleration = 24f;
             agent.stoppingDistance = 12f;
-            agent.radius = 0.45f;
-            agent.height = 2.2f;
+            agent.radius = Mathf.Max(0.1f, definition.colliderRadius);
+            agent.height = Mathf.Max(definition.colliderHeight, definition.colliderRadius * 2f);
             agent.baseOffset = 0f;
             agent.autoBraking = false;
             agent.autoTraverseOffMeshLink = true;
@@ -178,6 +191,17 @@ namespace NeonRoyale.Bootstrap
             }
 
             profile.Configure(definition);
+        }
+
+        private static void ConfigureActiveAbility(GameObject bot, CharacterDefinition definition)
+        {
+            CharacterActiveAbility activeAbility = bot.GetComponent<CharacterActiveAbility>();
+            if (activeAbility == null)
+            {
+                activeAbility = bot.AddComponent<CharacterActiveAbility>();
+            }
+
+            activeAbility.Configure(definition);
         }
     }
 }

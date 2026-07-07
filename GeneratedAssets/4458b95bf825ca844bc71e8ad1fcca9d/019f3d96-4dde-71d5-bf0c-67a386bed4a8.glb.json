@@ -1,0 +1,23 @@
+{
+    "asset": "4458b95bf825ca844bc71e8ad1fcca9d",
+    "fileName": "019f3d96-4dde-71d5-bf0c-67a386bed4a8.glb",
+    "prompt": "Separate gold necklace accessory only, rounded gold beads and circular black-and-gold paw medallion, polished metal PBR, game-ready 3D accessory, no body.",
+    "negativePrompt": "",
+    "model": "model3d-hunyuan-3d-pro-3-1",
+    "modelName": "Hunyuan 3D 3.1 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "b4f18d4d213aeb342a791dcf7c095815",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

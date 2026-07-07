@@ -7,31 +7,49 @@ namespace NeonRoyale.Combat
         public readonly struct HitFeedback
         {
             public HitFeedback(float damage, LootRarity rarity, int damageMultiplier)
+                : this(damage, rarity, damageMultiplier, string.Empty, false)
+            {
+            }
+
+            public HitFeedback(float damage, LootRarity rarity, int damageMultiplier, string hitZoneLabel, bool isCriticalHit)
             {
                 Damage = damage;
                 Rarity = rarity;
                 DamageMultiplier = damageMultiplier;
+                HitZoneLabel = hitZoneLabel ?? string.Empty;
+                IsCriticalHit = isCriticalHit;
             }
 
             public float Damage { get; }
             public LootRarity Rarity { get; }
             public int DamageMultiplier { get; }
+            public string HitZoneLabel { get; }
+            public bool IsCriticalHit { get; }
         }
 
         public readonly struct EliminationFeedback
         {
             public EliminationFeedback(string targetName, float damage, LootRarity rarity, int damageMultiplier)
+                : this(targetName, damage, rarity, damageMultiplier, string.Empty, false)
+            {
+            }
+
+            public EliminationFeedback(string targetName, float damage, LootRarity rarity, int damageMultiplier, string hitZoneLabel, bool isCriticalHit)
             {
                 TargetName = targetName;
                 Damage = damage;
                 Rarity = rarity;
                 DamageMultiplier = damageMultiplier;
+                HitZoneLabel = hitZoneLabel ?? string.Empty;
+                IsCriticalHit = isCriticalHit;
             }
 
             public string TargetName { get; }
             public float Damage { get; }
             public LootRarity Rarity { get; }
             public int DamageMultiplier { get; }
+            public string HitZoneLabel { get; }
+            public bool IsCriticalHit { get; }
         }
 
         public readonly struct WeaponEquipFeedback
@@ -132,9 +150,20 @@ namespace NeonRoyale.Combat
             HitConfirmed?.Invoke();
         }
 
+        public static void RaiseHitConfirmed(float damage, LootRarity rarity, int damageMultiplier, string hitZoneLabel, bool isCriticalHit)
+        {
+            HitConfirmedDetailed?.Invoke(new HitFeedback(damage, rarity, damageMultiplier, hitZoneLabel, isCriticalHit));
+            HitConfirmed?.Invoke();
+        }
+
         public static void RaiseEliminationConfirmed(string targetName, float damage, LootRarity rarity, int damageMultiplier)
         {
             EliminationConfirmed?.Invoke(new EliminationFeedback(targetName, damage, rarity, damageMultiplier));
+        }
+
+        public static void RaiseEliminationConfirmed(string targetName, float damage, LootRarity rarity, int damageMultiplier, string hitZoneLabel, bool isCriticalHit)
+        {
+            EliminationConfirmed?.Invoke(new EliminationFeedback(targetName, damage, rarity, damageMultiplier, hitZoneLabel, isCriticalHit));
         }
 
         public static void RaiseWeaponEquipped(

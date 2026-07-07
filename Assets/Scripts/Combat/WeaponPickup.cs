@@ -288,8 +288,8 @@ namespace NeonRoyale.Combat
 
             Color rarityColor = LootRarityStyle.GetColor(rarity);
             pickupLight.color = rarityColor;
-            pickupLight.intensity = rarity == LootRarity.Legendary ? 3.2f : rarity == LootRarity.Epic ? 2.8f : rarity == LootRarity.Rare ? 2.45f : 2.2f;
-            pickupLight.range = rarity == LootRarity.Legendary ? 9f : rarity == LootRarity.Epic ? 8f : 7f;
+            pickupLight.intensity = rarity == LootRarity.Legendary ? 2.35f : rarity == LootRarity.Epic ? 2.05f : rarity == LootRarity.Rare ? 1.82f : 1.62f;
+            pickupLight.range = rarity == LootRarity.Legendary ? 4.8f : rarity == LootRarity.Epic ? 4.2f : rarity == LootRarity.Rare ? 3.65f : 3.25f;
             EnsurePhysicalVisual();
         }
 
@@ -334,7 +334,7 @@ namespace NeonRoyale.Combat
 
         private void PresentDroppedWeapon(GameObject collector)
         {
-            Vector3 fallback = collector != null ? collector.transform.position + Vector3.up * 1.05f : transform.position;
+            Vector3 fallback = collector != null ? collector.transform.position + Vector3.up * 0.12f : transform.position;
             Vector3 startPosition = ResolveThrowStartPosition(collector, fallback);
             Vector3 endPosition = ResolveDropPosition(collector, fallback);
             Quaternion startRotation = Quaternion.Euler(Random.Range(-10f, 16f), Random.Range(0f, 360f), Random.Range(-8f, 8f));
@@ -413,7 +413,7 @@ namespace NeonRoyale.Combat
                     continue;
                 }
 
-                return hit.point + Vector3.up * 1.05f;
+                return hit.point + Vector3.up * 0.12f;
             }
 
             return fallbackPosition;

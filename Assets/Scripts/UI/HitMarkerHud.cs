@@ -13,6 +13,12 @@ namespace NeonRoyale.UI
         private const float HitSegmentThickness = 3f;
         private const float WeaponStatusTimerWidth = 116f;
         private const int AudioSampleRate = 44100;
+        private static readonly Vector2 EliminationHudPosition = new Vector2(0f, 72f);
+        private static readonly Vector2 EliminationHudSize = new Vector2(240f, 42f);
+        private static readonly Vector2 AmmoWarningPosition = new Vector2(0f, -132f);
+        private static readonly Vector2 AmmoWarningSize = new Vector2(220f, 22f);
+        private static readonly Vector2 CriticalHealthPosition = new Vector2(0f, -160f);
+        private static readonly Vector2 CriticalHealthSize = new Vector2(240f, 24f);
 
         [SerializeField] private Text hitMarkerLabel;
         [SerializeField] private Text damageLabel;
@@ -191,9 +197,7 @@ namespace NeonRoyale.UI
             }
 
             int damage = Mathf.RoundToInt(feedback.Damage);
-            damageLabel.text = feedback.DamageMultiplier > 1
-                ? damage + "  x" + feedback.DamageMultiplier
-                : damage.ToString();
+            damageLabel.text = BuildDamageText(feedback, damage);
             damageLabel.color = ResolveHitColor(feedback);
             damageLabel.enabled = true;
             damageLabel.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(0f, 12f, hitMarkerPower), Mathf.Lerp(42f, 48f, hitMarkerPower));
@@ -208,6 +212,7 @@ namespace NeonRoyale.UI
                 return;
             }
 
+            NormalizeEliminationHudLayout();
             eliminationColor = ResolveEliminationColor(feedback);
             eliminationLabel.text = "ELIMINADO";
             eliminationDetailLabel.text = BuildEliminationDetail(feedback);
@@ -667,6 +672,8 @@ namespace NeonRoyale.UI
                 && criticalHealthLabel != null
                 && chargeRoot != null)
             {
+                NormalizeEliminationHudLayout();
+                NormalizeWarningHudLayout();
                 return;
             }
 
@@ -719,7 +726,7 @@ namespace NeonRoyale.UI
 
             if (ammoWarningLabel == null)
             {
-                ammoWarningLabel = CreateText(runtimeRoot.transform, "Ammo Warning", 13, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(24f, -136f), new Vector2(220f, 22f));
+                ammoWarningLabel = CreateText(runtimeRoot.transform, "Ammo Warning", 12, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), AmmoWarningPosition, AmmoWarningSize);
                 AddTextOutline(ammoWarningLabel, new Color(0f, 0f, 0f, 0.68f), new Vector2(1f, -1f));
             }
 
@@ -764,8 +771,8 @@ namespace NeonRoyale.UI
             rootRect.anchorMin = new Vector2(0.5f, 0.5f);
             rootRect.anchorMax = new Vector2(0.5f, 0.5f);
             rootRect.pivot = new Vector2(0.5f, 0.5f);
-            rootRect.anchoredPosition = new Vector2(0f, 96f);
-            rootRect.sizeDelta = new Vector2(240f, 42f);
+            rootRect.anchoredPosition = EliminationHudPosition;
+            rootRect.sizeDelta = EliminationHudSize;
 
             eliminationBack = CreateImage(eliminationRoot.transform, "Elimination Back", new Color(0.012f, 0.016f, 0.036f, 0.7f), new Vector2(0.5f, 0.5f), new Vector2(240f, 34f), new Vector2(0.5f, 0.5f), Vector2.zero);
             eliminationAccent = CreateImage(eliminationRoot.transform, "Elimination Accent", LootRarityStyle.GetColor(LootRarity.Legendary), new Vector2(0f, 0.5f), new Vector2(3f, 34f), new Vector2(0f, 0.5f), new Vector2(0f, 0f));
@@ -773,7 +780,61 @@ namespace NeonRoyale.UI
             eliminationDetailLabel = CreateText(eliminationRoot.transform, "Elimination Detail", 10, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.25f), new Vector2(0f, 0f), new Vector2(204f, 16f));
             AddTextOutline(eliminationLabel, new Color(0f, 0f, 0f, 0.72f), new Vector2(1.2f, -1.2f));
             AddTextOutline(eliminationDetailLabel, new Color(0f, 0f, 0f, 0.62f), new Vector2(1f, -1f));
+            NormalizeEliminationHudLayout();
             eliminationRoot.SetActive(false);
+        }
+
+        private void NormalizeEliminationHudLayout()
+        {
+            if (eliminationRoot == null)
+            {
+                return;
+            }
+
+            RectTransform rootRect = eliminationRoot.GetComponent<RectTransform>();
+            if (rootRect != null)
+            {
+                rootRect.anchorMin = new Vector2(0.5f, 0.5f);
+                rootRect.anchorMax = new Vector2(0.5f, 0.5f);
+                rootRect.pivot = new Vector2(0.5f, 0.5f);
+                rootRect.anchoredPosition = EliminationHudPosition;
+                rootRect.sizeDelta = EliminationHudSize;
+            }
+
+            NormalizeRect(eliminationBack, new Vector2(0.5f, 0.5f), new Vector2(240f, 34f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            NormalizeRect(eliminationAccent, new Vector2(0f, 0.5f), new Vector2(3f, 34f), new Vector2(0f, 0.5f), Vector2.zero);
+            NormalizeRect(eliminationLabel, new Vector2(0.5f, 0.62f), new Vector2(204f, 22f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            NormalizeRect(eliminationDetailLabel, new Vector2(0.5f, 0.25f), new Vector2(204f, 16f), new Vector2(0.5f, 0.5f), Vector2.zero);
+        }
+
+        private static void NormalizeRect(Graphic graphic, Vector2 anchor, Vector2 size, Vector2 pivot, Vector2 anchoredPosition)
+        {
+            if (graphic == null)
+            {
+                return;
+            }
+
+            RectTransform rect = graphic.rectTransform;
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = pivot;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = anchoredPosition;
+        }
+
+        private void NormalizeWarningHudLayout()
+        {
+            if (ammoWarningLabel != null)
+            {
+                ammoWarningLabel.alignment = TextAnchor.MiddleCenter;
+                NormalizeRect(ammoWarningLabel, new Vector2(0.5f, 0.5f), AmmoWarningSize, new Vector2(0.5f, 0.5f), AmmoWarningPosition);
+            }
+
+            if (criticalHealthLabel != null)
+            {
+                criticalHealthLabel.alignment = TextAnchor.MiddleCenter;
+                NormalizeRect(criticalHealthLabel, new Vector2(0.5f, 0.5f), CriticalHealthSize, new Vector2(0.5f, 0.5f), CriticalHealthPosition);
+            }
         }
 
         private void CreateWeaponStatusHud(Transform parent)
@@ -825,11 +886,13 @@ namespace NeonRoyale.UI
 
             if (criticalHealthLabel == null)
             {
-                criticalHealthLabel = CreateText(parent, "Critical Health Warning", 15, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(240f, 24f));
+                criticalHealthLabel = CreateText(parent, "Critical Health Warning", 13, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), CriticalHealthPosition, CriticalHealthSize);
                 criticalHealthLabel.text = "VIDA CRITICA";
                 AddTextOutline(criticalHealthLabel, new Color(0f, 0f, 0f, 0.72f), new Vector2(1f, -1f));
                 criticalHealthLabel.enabled = false;
             }
+
+            NormalizeWarningHudLayout();
         }
 
         private void CreateHitMarkerSegments(Transform parent)
@@ -1097,32 +1160,54 @@ namespace NeonRoyale.UI
         {
             Color rarityColor = LootRarityStyle.GetColor(feedback.Rarity);
             float whiteMix = feedback.DamageMultiplier >= 8 ? 0.34f : feedback.DamageMultiplier >= 4 ? 0.22f : 0.08f;
-            return Color.Lerp(rarityColor, Color.white, whiteMix);
+            Color hotColor = feedback.IsCriticalHit ? Color.Lerp(rarityColor, new Color(1f, 0.18f, 0.12f), 0.28f) : rarityColor;
+            return Color.Lerp(hotColor, Color.white, feedback.IsCriticalHit ? Mathf.Min(0.52f, whiteMix + 0.18f) : whiteMix);
         }
 
         private static float ResolveHitPower(CombatFeedbackEvents.HitFeedback feedback)
         {
             float multiplierWeight = feedback.DamageMultiplier >= 12 ? 1f : feedback.DamageMultiplier >= 8 ? 0.72f : feedback.DamageMultiplier >= 4 ? 0.46f : 0f;
             float damageWeight = Mathf.Clamp01(feedback.Damage / 90f);
-            return Mathf.Clamp01(Mathf.Max(multiplierWeight, damageWeight));
+            float criticalWeight = feedback.IsCriticalHit ? 0.34f : 0f;
+            return Mathf.Clamp01(Mathf.Max(Mathf.Max(multiplierWeight, damageWeight), criticalWeight));
         }
 
         private static Color ResolveEliminationColor(CombatFeedbackEvents.EliminationFeedback feedback)
         {
             Color rarityColor = LootRarityStyle.GetColor(feedback.Rarity);
             float whiteMix = feedback.DamageMultiplier >= 12 ? 0.34f : feedback.DamageMultiplier >= 4 ? 0.18f : 0.08f;
-            return Color.Lerp(rarityColor, Color.white, whiteMix);
+            Color hotColor = feedback.IsCriticalHit ? Color.Lerp(rarityColor, new Color(1f, 0.18f, 0.12f), 0.26f) : rarityColor;
+            return Color.Lerp(hotColor, Color.white, feedback.IsCriticalHit ? Mathf.Min(0.5f, whiteMix + 0.16f) : whiteMix);
         }
 
         private static string BuildEliminationDetail(CombatFeedbackEvents.EliminationFeedback feedback)
         {
             string target = NormalizeTargetName(feedback.TargetName);
+            string zone = feedback.IsCriticalHit && !string.IsNullOrWhiteSpace(feedback.HitZoneLabel)
+                ? "  |  " + feedback.HitZoneLabel
+                : string.Empty;
             if (feedback.DamageMultiplier > 1)
             {
-                return target + "  |  x" + feedback.DamageMultiplier;
+                return target + zone + "  |  x" + feedback.DamageMultiplier;
             }
 
-            return target;
+            return target + zone;
+        }
+
+        private static string BuildDamageText(CombatFeedbackEvents.HitFeedback feedback, int damage)
+        {
+            string text = damage.ToString();
+            if (feedback.IsCriticalHit && !string.IsNullOrWhiteSpace(feedback.HitZoneLabel))
+            {
+                text += "  " + feedback.HitZoneLabel;
+            }
+
+            if (feedback.DamageMultiplier > 1)
+            {
+                text += "  x" + feedback.DamageMultiplier;
+            }
+
+            return text;
         }
 
         private static string NormalizeTargetName(string targetName)

@@ -9,13 +9,13 @@ namespace NeonRoyale.Combat
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
-        [SerializeField] private float lifetime = 0.28f;
-        [SerializeField] private float startScale = 0.2f;
-        [SerializeField] private float endScale = 1.7f;
-        [SerializeField] private int sparkCount = 10;
-        [SerializeField] private float sparkDistance = 0.72f;
-        [SerializeField] private float sparkWidth = 0.024f;
-        [SerializeField] private float ringThickness = 0.055f;
+        [SerializeField] private float lifetime = 0.2f;
+        [SerializeField] private float startScale = 0.075f;
+        [SerializeField] private float endScale = 0.52f;
+        [SerializeField] private int sparkCount = 8;
+        [SerializeField] private float sparkDistance = 0.32f;
+        [SerializeField] private float sparkWidth = 0.012f;
+        [SerializeField] private float ringThickness = 0.026f;
 
         private LootRarity rarity = LootRarity.Common;
         private int damageMultiplier = 1;
@@ -368,22 +368,22 @@ namespace NeonRoyale.Combat
             {
                 float charge = Mathf.Clamp01((Mathf.Max(1, damageMultiplier) - 1f) / 11f);
                 float rarityWeight = rarity == LootRarity.Legendary ? 1f : rarity == LootRarity.Epic ? 0.72f : rarity == LootRarity.Rare ? 0.48f : 0.28f;
-                float hitBoost = confirmedHit ? 1.18f : 1f;
+                float hitBoost = confirmedHit ? 1.08f : 1f;
                 float sparkBase = Mathf.Max(0.08f, baseSparkDistance);
                 float widthBase = Mathf.Max(0.006f, baseSparkWidth);
                 float ringBase = Mathf.Max(0.01f, baseRingThickness);
                 return new ImpactSettings(
-                    Mathf.Lerp(baseLifetime + rarityWeight * 0.025f, baseLifetime + 0.13f, charge) * hitBoost,
-                    Mathf.Lerp(baseStartScale, baseStartScale * 1.35f, charge),
-                    Mathf.Lerp(baseEndScale + rarityWeight * 0.42f, baseEndScale * 1.75f, charge) * hitBoost,
-                    Mathf.Lerp(2f + rarityWeight * 1.2f, 7.5f, charge) * hitBoost,
-                    Mathf.Lerp(3.8f + rarityWeight * 1.5f, 8.2f, charge) * hitBoost,
-                    Mathf.Lerp(2.5f + rarityWeight * 1.2f, 7f, charge) * hitBoost,
-                    Mathf.Lerp(0.82f, 0.94f, charge),
-                    Mathf.Lerp(0.18f, 0.48f, charge),
-                    Mathf.Lerp(sparkBase + rarityWeight * 0.2f, sparkBase * 1.95f, charge) * hitBoost,
-                    Mathf.Lerp(widthBase + rarityWeight * 0.006f, widthBase * 2.15f, charge),
-                    Mathf.Lerp(ringBase + rarityWeight * 0.008f, ringBase * 1.65f, charge));
+                    Mathf.Lerp(baseLifetime + rarityWeight * 0.012f, baseLifetime + 0.06f, charge) * hitBoost,
+                    Mathf.Lerp(baseStartScale, baseStartScale * 1.22f, charge),
+                    Mathf.Lerp(baseEndScale + rarityWeight * 0.08f, baseEndScale * 1.48f, charge) * hitBoost,
+                    Mathf.Lerp(0.9f + rarityWeight * 0.65f, 3.2f, charge) * hitBoost,
+                    Mathf.Lerp(2.1f + rarityWeight * 0.55f, 4.1f, charge) * hitBoost,
+                    Mathf.Lerp(1.8f + rarityWeight * 0.75f, 4.2f, charge) * hitBoost,
+                    Mathf.Lerp(0.74f, 0.9f, charge),
+                    Mathf.Lerp(0.14f, 0.32f, charge),
+                    Mathf.Lerp(sparkBase + rarityWeight * 0.055f, sparkBase * 1.35f, charge) * hitBoost,
+                    Mathf.Lerp(widthBase + rarityWeight * 0.003f, widthBase * 1.55f, charge),
+                    Mathf.Lerp(ringBase + rarityWeight * 0.004f, ringBase * 1.35f, charge));
             }
         }
 

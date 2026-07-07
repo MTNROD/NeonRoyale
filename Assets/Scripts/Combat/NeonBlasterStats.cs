@@ -9,6 +9,9 @@ namespace NeonRoyale.Combat
             int magazineSize,
             float damage,
             float fireRate,
+            int burstSize,
+            float burstShotInterval,
+            float burstRecovery,
             float projectileSpeed,
             float hipFireSpreadDegrees,
             float aimedSpreadDegrees,
@@ -19,6 +22,9 @@ namespace NeonRoyale.Combat
             MagazineSize = magazineSize;
             Damage = damage;
             FireRate = fireRate;
+            BurstSize = Mathf.Max(1, burstSize);
+            BurstShotInterval = Mathf.Max(0.01f, burstShotInterval);
+            BurstRecovery = Mathf.Max(0.01f, burstRecovery);
             ProjectileSpeed = projectileSpeed;
             HipFireSpreadDegrees = hipFireSpreadDegrees;
             AimedSpreadDegrees = aimedSpreadDegrees;
@@ -30,6 +36,9 @@ namespace NeonRoyale.Combat
         public int MagazineSize { get; }
         public float Damage { get; }
         public float FireRate { get; }
+        public int BurstSize { get; }
+        public float BurstShotInterval { get; }
+        public float BurstRecovery { get; }
         public float ProjectileSpeed { get; }
         public float HipFireSpreadDegrees { get; }
         public float AimedSpreadDegrees { get; }
@@ -38,6 +47,19 @@ namespace NeonRoyale.Combat
         public string DisplayName => "Neon Blaster";
         public string IconCode => "NBL";
         public Sprite IconSprite => Resources.Load<Sprite>(IconResourcePath);
+        public float SustainedShotsPerSecond
+        {
+            get
+            {
+                if (BurstSize <= 1)
+                {
+                    return FireRate;
+                }
+
+                float cycle = BurstShotInterval * (BurstSize - 1) + BurstRecovery;
+                return cycle > 0.01f ? BurstSize / cycle : FireRate;
+            }
+        }
 
         public int GetChargedDamageMultiplier(float chargeSeconds)
         {
@@ -101,9 +123,12 @@ namespace NeonRoyale.Combat
                     return new NeonBlasterStats(
                         rarity,
                         25,
-                        16f,
-                        3.85f,
-                        31f,
+                        8.5f,
+                        4.3f,
+                        3,
+                        0.078f,
+                        0.35f,
+                        72f,
                         3.6f,
                         0.48f,
                         false,
@@ -112,9 +137,12 @@ namespace NeonRoyale.Combat
                     return new NeonBlasterStats(
                         rarity,
                         30,
-                        17f,
-                        4f,
-                        32f,
+                        9f,
+                        4.5f,
+                        3,
+                        0.072f,
+                        0.32f,
+                        76f,
                         3.25f,
                         0.42f,
                         false,
@@ -123,9 +151,12 @@ namespace NeonRoyale.Combat
                     return new NeonBlasterStats(
                         rarity,
                         35,
-                        16f,
+                        9f,
                         3.8f,
-                        33f,
+                        1,
+                        0.07f,
+                        0.28f,
+                        80f,
                         3.1f,
                         0.38f,
                         true,
@@ -134,9 +165,12 @@ namespace NeonRoyale.Combat
                     return new NeonBlasterStats(
                         LootRarity.Common,
                         20,
-                        15f,
-                        3.7f,
-                        30f,
+                        8f,
+                        4.1f,
+                        3,
+                        0.085f,
+                        0.38f,
+                        68f,
                         4f,
                         0.55f,
                         false,
@@ -148,7 +182,12 @@ namespace NeonRoyale.Combat
         {
             string description = "Dano " + Mathf.RoundToInt(stats.Damage) +
                 " / cargador " + stats.MagazineSize +
-                " / cadencia " + stats.FireRate.ToString("0.0") + " disp/s.";
+                " / cadencia " + stats.SustainedShotsPerSecond.ToString("0.0") + " disp/s.";
+
+            if (stats.BurstSize > 1)
+            {
+                description += " Rafaga x" + stats.BurstSize + ".";
+            }
 
             if (stats.ChargedShotEnabled)
             {

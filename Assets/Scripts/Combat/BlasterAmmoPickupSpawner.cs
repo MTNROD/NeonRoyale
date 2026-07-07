@@ -17,7 +17,7 @@ namespace NeonRoyale.Combat
         [SerializeField] private float navMeshSampleDistance = 8f;
         [SerializeField] private int maxAttemptsPerPickup = 140;
         [SerializeField] private LayerMask obstacleMask = ~0;
-        [SerializeField] private Vector3 clearanceHalfExtents = new Vector3(0.75f, 0.65f, 0.75f);
+        [SerializeField] private Vector3 clearanceHalfExtents = new Vector3(0.44f, 0.34f, 0.44f);
         [SerializeField] private float clearanceGroundLift = 0.08f;
         [SerializeField] private float groundOffset = 0.08f;
 
@@ -185,15 +185,15 @@ namespace NeonRoyale.Combat
             pickupObject.transform.position = position;
 
             SphereCollider trigger = pickupObject.AddComponent<SphereCollider>();
-            trigger.radius = 1.35f;
+            trigger.radius = 0.78f;
             trigger.isTrigger = true;
 
             GameObject visualRoot = CreateVisualRoot(pickupObject.transform);
             Light pickupLight = pickupObject.AddComponent<Light>();
             pickupLight.type = LightType.Point;
             pickupLight.color = BlasterAmmoDefinition.PrimaryColor;
-            pickupLight.intensity = 2.65f;
-            pickupLight.range = 7.5f;
+            pickupLight.intensity = 1.75f;
+            pickupLight.range = 3.4f;
 
             BlasterAmmoPickup pickup = pickupObject.AddComponent<BlasterAmmoPickup>();
             pickup.Configure(Mathf.Max(1, stackAmount), visualRoot, pickupLight);
@@ -204,7 +204,7 @@ namespace NeonRoyale.Combat
         {
             GameObject root = new GameObject("Ammo Visual");
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = Vector3.up * 0.72f;
+            root.transform.localPosition = Vector3.up * 0.38f;
             root.transform.localRotation = Quaternion.identity;
             root.transform.localScale = Vector3.one;
 
@@ -215,7 +215,7 @@ namespace NeonRoyale.Combat
             body.name = "Ammo Cell Body";
             body.transform.SetParent(root.transform, false);
             body.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            body.transform.localScale = new Vector3(0.33f, 0.78f, 0.33f);
+            body.transform.localScale = new Vector3(0.18f, 0.34f, 0.18f);
             body.GetComponent<Renderer>().sharedMaterial = darkMaterial;
             RemovePrimitiveCollider(body);
 
@@ -223,7 +223,7 @@ namespace NeonRoyale.Combat
             core.name = "Ammo Energy Core";
             core.transform.SetParent(root.transform, false);
             core.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            core.transform.localScale = new Vector3(0.22f, 0.86f, 0.22f);
+            core.transform.localScale = new Vector3(0.11f, 0.39f, 0.11f);
             core.GetComponent<Renderer>().sharedMaterial = glowMaterial;
             RemovePrimitiveCollider(core);
 
@@ -232,9 +232,9 @@ namespace NeonRoyale.Combat
                 GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 cap.name = i < 0 ? "Ammo Left Cap" : "Ammo Right Cap";
                 cap.transform.SetParent(root.transform, false);
-                cap.transform.localPosition = Vector3.right * i * 0.5f;
+                cap.transform.localPosition = Vector3.right * i * 0.36f;
                 cap.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                cap.transform.localScale = new Vector3(0.36f, 0.12f, 0.36f);
+                cap.transform.localScale = new Vector3(0.2f, 0.075f, 0.2f);
                 cap.GetComponent<Renderer>().sharedMaterial = darkMaterial;
                 RemovePrimitiveCollider(cap);
             }

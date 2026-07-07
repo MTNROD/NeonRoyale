@@ -17,10 +17,21 @@ MonoBehaviour:
   shortDescription: 'Surfista agresivo: presion, movilidad e impacto.'
   faunaClass: 2
   abilityRole: 4
-  abilitySummary: 'Pasiva: gana hasta 8% de dano a corta distancia.'
+  abilitySummary: 'Pasiva: gana hasta 8% de dano a corta distancia.
+
+    Activa:
+    Frenesi de Caza aumenta velocidad y dano cercano por 4s.'
   prefab: {fileID: 4064362019141980270, guid: 3d0de7c500d68f74880018217821126d, type: 3}
   primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
   secondaryNeonColor: {r: 0.05, g: 0.25, b: 0.85, a: 1}
   maxHealth: 110
   moveSpeed: 6.55
   sprintSpeed: 9.7
+  bodyTypeLabel: Musculoso, agresivo
+  visualHeightMeters: 1.92
+  loreWeightKg: 125
+  approximateWidthMeters: 0.85
+  gameplayMass: 115
+  colliderHeight: 1.92
+  colliderRadius: 0.42
+  colliderCenterY: 0.96

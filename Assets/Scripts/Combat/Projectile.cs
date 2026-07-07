@@ -12,7 +12,7 @@ namespace NeonRoyale.Combat
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
         [SerializeField] private float lifeTime = 3f;
-        [SerializeField] private float collisionRadius = 0.12f;
+        [SerializeField] private float collisionRadius = 0.075f;
         [SerializeField] private GameObject impactEffectPrefab;
 
         private Vector3 velocity;
@@ -87,7 +87,7 @@ namespace NeonRoyale.Combat
                 direction,
                 distance,
                 ~0,
-                QueryTriggerInteraction.Ignore);
+                QueryTriggerInteraction.Collide);
             if (hits == null || hits.Length == 0)
             {
                 return false;
@@ -123,7 +123,17 @@ namespace NeonRoyale.Combat
             }
 
             Projectile otherProjectile = other.GetComponentInParent<Projectile>();
-            return otherProjectile != null && otherProjectile != this;
+            if (otherProjectile != null && otherProjectile != this)
+            {
+                return true;
+            }
+
+            if (other.isTrigger && other.GetComponentInParent<CharacterHitZone>() == null)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         private void ResolveImpact(Collider other, Vector3 impactPosition)
@@ -133,23 +143,30 @@ namespace NeonRoyale.Combat
                 return;
             }
 
-            SimpleHealth health = other.GetComponentInParent<SimpleHealth>();
+            CharacterHitZone hitZone = other.GetComponentInParent<CharacterHitZone>();
+            SimpleHealth health = hitZone != null ? hitZone.OwnerHealth : other.GetComponentInParent<SimpleHealth>();
             bool confirmedDamage = false;
             if (health != null)
             {
+                CharacterHitboxProfile hitboxProfile = health.GetComponent<CharacterHitboxProfile>();
+                if (hitboxProfile != null)
+                {
+                    hitZone = hitboxProfile.ResolveZone(other, impactPosition);
+                }
+
                 bool wasAlive = health.IsAlive;
-                float resolvedDamage = ResolveDamageForTarget(health);
+                float resolvedDamage = ResolveDamageForTarget(health, hitZone);
                 float appliedDamage = health.ApplyDamage(resolvedDamage, owner);
                 confirmedDamage = appliedDamage > 0f;
                 if (owner != null && owner.GetComponent<LocalPlayerMarker>() != null)
                 {
                     if (confirmedDamage)
                     {
-                        CombatFeedbackEvents.RaiseHitConfirmed(appliedDamage, rarity, visualDamageMultiplier);
+                        CombatFeedbackEvents.RaiseHitConfirmed(appliedDamage, rarity, visualDamageMultiplier, ResolveHitZoneLabel(hitZone), IsCriticalHit(hitZone));
                         PlayLocalHitConfirmImpulse(appliedDamage);
                         if (wasAlive && !health.IsAlive)
                         {
-                            CombatFeedbackEvents.RaiseEliminationConfirmed(health.name, appliedDamage, rarity, visualDamageMultiplier);
+                            CombatFeedbackEvents.RaiseEliminationConfirmed(health.name, appliedDamage, rarity, visualDamageMultiplier, ResolveHitZoneLabel(hitZone), IsCriticalHit(hitZone));
                         }
                     }
                 }
@@ -172,15 +189,36 @@ namespace NeonRoyale.Combat
             Destroy(gameObject);
         }
 
-        private float ResolveDamageForTarget(SimpleHealth target)
+        private float ResolveDamageForTarget(SimpleHealth target, CharacterHitZone hitZone)
         {
+            float resolvedDamage = damage;
             if (owner == null)
             {
-                return damage;
+                return ResolveHitZoneDamage(resolvedDamage, hitZone);
             }
 
             CharacterGameplayProfile profile = owner.GetComponent<CharacterGameplayProfile>();
-            return profile != null ? damage * profile.ResolveOutgoingDamageMultiplier(target) : damage;
+            if (profile != null)
+            {
+                resolvedDamage *= profile.ResolveOutgoingDamageMultiplier(target);
+            }
+
+            return ResolveHitZoneDamage(resolvedDamage, hitZone);
+        }
+
+        private static float ResolveHitZoneDamage(float baseDamage, CharacterHitZone hitZone)
+        {
+            return hitZone != null ? baseDamage * hitZone.DamageMultiplier : baseDamage;
+        }
+
+        private static string ResolveHitZoneLabel(CharacterHitZone hitZone)
+        {
+            return hitZone != null ? hitZone.FeedbackLabel : string.Empty;
+        }
+
+        private static bool IsCriticalHit(CharacterHitZone hitZone)
+        {
+            return hitZone != null && hitZone.IsCritical;
         }
 
         private void PlayLocalHitConfirmImpulse(float appliedDamage)
@@ -316,13 +354,13 @@ namespace NeonRoyale.Combat
                 float charge = Mathf.Clamp01((Mathf.Max(1, damageMultiplier) - 1f) / 11f);
                 float rarityWeight = rarity == LootRarity.Legendary ? 1f : rarity == LootRarity.Epic ? 0.72f : rarity == LootRarity.Rare ? 0.48f : 0.28f;
                 return new ProjectileVisualSettings(
-                    Mathf.Lerp(0.15f + rarityWeight * 0.05f, 0.34f, charge),
-                    Mathf.Lerp(0.22f + rarityWeight * 0.10f, 0.48f, charge),
-                    Mathf.Lerp(0.72f + rarityWeight * 0.12f, 1f, charge),
-                    Mathf.Lerp(1.8f + rarityWeight * 1.2f, 5.4f, charge),
-                    Mathf.Lerp(3.5f + rarityWeight * 1.4f, 7.2f, charge),
-                    Mathf.Lerp(2.6f + rarityWeight * 1.2f, 6.2f, charge),
-                    Mathf.Lerp(0.14f, 0.42f, charge));
+                    Mathf.Lerp(0.055f + rarityWeight * 0.018f, 0.12f, charge),
+                    Mathf.Lerp(0.075f + rarityWeight * 0.032f, 0.22f, charge),
+                    Mathf.Lerp(0.68f + rarityWeight * 0.12f, 0.95f, charge),
+                    Mathf.Lerp(1.5f + rarityWeight * 0.95f, 4.6f, charge),
+                    Mathf.Lerp(2.5f + rarityWeight * 0.95f, 5.8f, charge),
+                    Mathf.Lerp(2.3f + rarityWeight * 0.95f, 5.6f, charge),
+                    Mathf.Lerp(0.1f, 0.34f, charge));
             }
         }
     }

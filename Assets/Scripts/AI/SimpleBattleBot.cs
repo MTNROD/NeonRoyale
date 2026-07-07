@@ -1,4 +1,5 @@
 using NeonRoyale.Combat;
+using NeonRoyale.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -42,6 +43,7 @@ namespace NeonRoyale.AI
         private CombatInventory inventory;
         private CombatantStatusEffects statusEffects;
         private CharacterGameplayProfile gameplayProfile;
+        private CharacterActiveAbility activeAbility;
         private WeaponPickup pickupTarget;
         private UtilityPickup utilityTarget;
         private BlasterAmmoPickup ammoTarget;
@@ -51,6 +53,7 @@ namespace NeonRoyale.AI
         private float nextUtilitySearchTime;
         private float nextAmmoSearchTime;
         private float nextUtilityUseTime;
+        private float nextActiveAbilityDecisionTime;
         private float nextLegendaryChargeTime;
         private float legendaryChargeStartTime;
         private float legendaryChargeDuration;
@@ -125,6 +128,7 @@ namespace NeonRoyale.AI
             inventory = GetComponent<CombatInventory>();
             statusEffects = GetComponent<CombatantStatusEffects>();
             gameplayProfile = GetComponent<CharacterGameplayProfile>();
+            activeAbility = GetComponent<CharacterActiveAbility>();
             agent = GetComponent<NavMeshAgent>();
 
             if (inventory == null)
@@ -194,6 +198,7 @@ namespace NeonRoyale.AI
 
             FaceTarget(toTarget);
             TryUseInventory(target, horizontalDistance, hasLineOfSight);
+            TryUseActiveAbility(target, horizontalDistance, hasLineOfSight);
 
             if (TryMoveToStrategicLoot(target, horizontalDistance, hasLineOfSight))
             {
@@ -699,6 +704,69 @@ namespace NeonRoyale.AI
             }
         }
 
+        private void TryUseActiveAbility(SimpleHealth target, float horizontalDistance, bool hasLineOfSight)
+        {
+            if (target == null || Time.time < nextActiveAbilityDecisionTime)
+            {
+                return;
+            }
+
+            if (activeAbility == null)
+            {
+                activeAbility = GetComponent<CharacterActiveAbility>();
+            }
+
+            if (activeAbility == null || !activeAbility.CanActivate)
+            {
+                nextActiveAbilityDecisionTime = Time.time + Random.Range(0.45f, 0.85f);
+                return;
+            }
+
+            nextActiveAbilityDecisionTime = Time.time + Random.Range(0.55f, 1.05f);
+            bool shouldActivate = false;
+            bool inWeaponRange = hasLineOfSight && horizontalDistance <= attackRange;
+            float health = self != null ? self.NormalizedHealth : 1f;
+
+            switch (activeAbility.AbilityRole)
+            {
+                case CharacterAbilityRole.Infiltrator:
+                    shouldActivate = inWeaponRange
+                        && horizontalDistance <= preferredCombatDistance * 1.25f
+                        && (health < 0.78f || Random.value > 0.55f);
+                    break;
+                case CharacterAbilityRole.Tank:
+                    shouldActivate = horizontalDistance <= closeCombatDistance * 1.35f
+                        || (health < 0.55f && horizontalDistance <= preferredCombatDistance);
+                    break;
+                case CharacterAbilityRole.Speedster:
+                    shouldActivate = horizontalDistance > preferredCombatDistance * 1.2f
+                        || health < 0.35f
+                        || (!hasLineOfSight && horizontalDistance <= attackRange * 1.3f);
+                    break;
+                case CharacterAbilityRole.Attacker:
+                    shouldActivate = inWeaponRange && horizontalDistance <= preferredCombatDistance * 0.95f;
+                    break;
+                case CharacterAbilityRole.Defender:
+                    shouldActivate = hasLineOfSight && (health < 0.7f || horizontalDistance <= closeCombatDistance * 1.4f);
+                    break;
+                default:
+                    shouldActivate = hasLineOfSight
+                        && horizontalDistance <= attackRange * 1.1f
+                        && (health < 0.82f || Random.value > 0.62f);
+                    break;
+            }
+
+            if (!shouldActivate)
+            {
+                return;
+            }
+
+            if (activeAbility.TryActivate(target))
+            {
+                nextActiveAbilityDecisionTime = Time.time + Random.Range(1.4f, 2.2f);
+            }
+        }
+
         private void UpdateNavMeshMovement(SimpleHealth target, float horizontalDistance, bool hasLineOfSight)
         {
             if (TryFindDodgeDestination(out Vector3 dodgeDestination))
@@ -951,7 +1019,18 @@ namespace NeonRoyale.AI
                 statusEffects = GetComponent<CombatantStatusEffects>();
             }
 
-            return statusEffects != null ? baseSpeed * statusEffects.SpeedMultiplier : baseSpeed;
+            float speed = statusEffects != null ? baseSpeed * statusEffects.SpeedMultiplier : baseSpeed;
+            if (gameplayProfile == null)
+            {
+                gameplayProfile = GetComponent<CharacterGameplayProfile>();
+            }
+
+            if (gameplayProfile != null)
+            {
+                speed *= gameplayProfile.ResolveMoveSpeedMultiplier(false, false);
+            }
+
+            return speed;
         }
 
         private bool TrySetAgentDestination(Vector3 requestedPosition, float sampleRadius)

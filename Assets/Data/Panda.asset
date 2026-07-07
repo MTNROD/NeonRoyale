@@ -18,10 +18,21 @@ MonoBehaviour:
     combate.'
   faunaClass: 0
   abilityRole: 0
-  abilitySummary: 'Pasiva: recibe 2% menos dano y tiene 5% mejor control de disparo.'
+  abilitySummary: 'Pasiva: recibe 2% menos dano y tiene 5% mejor control de disparo.
+
+    Activa:
+    Pulso Zen mejora defensa, precision y cadencia por 5s.'
   prefab: {fileID: 4291158686452652229, guid: bcf663c0ad5ba714ca6ccfb95d75c3ab, type: 3}
   primaryNeonColor: {r: 0, g: 0.85, b: 1, a: 1}
   secondaryNeonColor: {r: 0.86, g: 0.9, b: 0.95, a: 1}
   maxHealth: 108
   moveSpeed: 6
   sprintSpeed: 9
+  bodyTypeLabel: Lider fuerte, robusto
+  visualHeightMeters: 1.75
+  loreWeightKg: 110
+  approximateWidthMeters: 0.85
+  gameplayMass: 100
+  colliderHeight: 1.75
+  colliderRadius: 0.38
+  colliderCenterY: 0.875

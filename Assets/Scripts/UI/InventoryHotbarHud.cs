@@ -13,6 +13,7 @@ namespace NeonRoyale.UI
         private const int InventoryGridColumns = 3;
         private const float VirtualCursorDeadZone = 0.12f;
         private const float VirtualCursorSpeed = 1550f;
+        private const float MouseSuppressAfterGamepadSeconds = 0.35f;
         private const float HoldToUseSeconds = 0.2f;
 
         private static readonly UtilityPickupType[] QuickSlotTypes =
@@ -67,6 +68,8 @@ namespace NeonRoyale.UI
         private bool virtualCursorInitialized;
         private bool mouseCursorInitialized;
         private bool hidingNativeCursorForInventory;
+        private bool usingGamepadVirtualCursor;
+        private float suppressMouseCursorUntil;
         private bool selectedItemUsePressActive;
         private bool selectedItemUseConsumed;
         private float selectedItemUseHeldSeconds;
@@ -909,6 +912,7 @@ namespace NeonRoyale.UI
                 cursorReleasedForInventory = true;
                 virtualCursorInitialized = false;
                 mouseCursorInitialized = false;
+                usingGamepadVirtualCursor = false;
                 SetVirtualCursorVisible(true);
             }
             else if (cursorReleasedForInventory)
@@ -1241,6 +1245,9 @@ namespace NeonRoyale.UI
                 ClampVirtualCursorPosition();
                 virtualCursorRect.position = virtualCursorScreenPosition;
                 pointerMoved = true;
+                usingGamepadVirtualCursor = true;
+                suppressMouseCursorUntil = Time.unscaledTime + MouseSuppressAfterGamepadSeconds;
+                UpdateNativeCursorVisibilityForInventory();
             }
 
             if (TrySyncVirtualCursorToMouse())
@@ -1283,10 +1290,18 @@ namespace NeonRoyale.UI
             bool mouseMoved = (mousePosition - lastMouseScreenPosition).sqrMagnitude > 0.25f;
             bool mouseClicked = Input.GetMouseButtonDown(0);
             lastMouseScreenPosition = mousePosition;
+            if (!mouseClicked && Time.unscaledTime < suppressMouseCursorUntil)
+            {
+                return false;
+            }
+
             if (!mouseMoved && !mouseClicked)
             {
                 return false;
             }
+
+            usingGamepadVirtualCursor = false;
+            UpdateNativeCursorVisibilityForInventory();
 
             virtualCursorScreenPosition = mousePosition;
             ClampVirtualCursorPosition();
@@ -1356,12 +1371,17 @@ namespace NeonRoyale.UI
 
         private void SetVirtualCursorVisible(bool visible)
         {
-            VirtualCursorNativeCursor.SetHidden(ref hidingNativeCursorForInventory, visible && virtualCursorRect != null);
-
             if (virtualCursorRect != null)
             {
                 virtualCursorRect.gameObject.SetActive(visible);
             }
+
+            UpdateNativeCursorVisibilityForInventory();
+        }
+
+        private void UpdateNativeCursorVisibilityForInventory()
+        {
+            VirtualCursorNativeCursor.SetHidden(ref hidingNativeCursorForInventory, usingGamepadVirtualCursor && virtualCursorRect != null && virtualCursorRect.gameObject.activeInHierarchy);
         }
 
         private void ResetSelectedItemUseHold()

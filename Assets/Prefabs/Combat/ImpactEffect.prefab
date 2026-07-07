@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
+  m_LocalScale: {x: 0.075, y: 0.075, z: 0.075}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -104,13 +104,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 056f0a6dc64c54e47aaa29c194c2b953, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.ImpactEffect
-  lifetime: 0.28
-  startScale: 0.2
-  endScale: 1.7
-  sparkCount: 10
-  sparkDistance: 0.72
-  sparkWidth: 0.024
-  ringThickness: 0.055
+  lifetime: 0.2
+  startScale: 0.075
+  endScale: 0.52
+  sparkCount: 8
+  sparkDistance: 0.32
+  sparkWidth: 0.012
+  ringThickness: 0.026
 --- !u!108 &4457140776843473909
 Light:
   m_ObjectHideFlags: 0
@@ -122,8 +122,8 @@ Light:
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 0, b: 0.8, a: 1}
-  m_Intensity: 2
-  m_Range: 4
+  m_Intensity: 0.95
+  m_Range: 2.4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}

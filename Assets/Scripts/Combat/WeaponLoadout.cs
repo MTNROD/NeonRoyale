@@ -81,6 +81,30 @@ namespace NeonRoyale.Combat
             SetVisualActive(HasWeapon);
         }
 
+        public void ClearWeapon(bool clearReserveAmmo = false)
+        {
+            HasWeapon = false;
+            currentMagazineAmmo = 0;
+            CurrentStats = NeonBlasterBalance.GetStats(startingRarity);
+            if (clearReserveAmmo)
+            {
+                reserveAmmo = 0;
+            }
+
+            if (weapon == null)
+            {
+                weapon = GetComponent<EnergyWeapon>();
+            }
+
+            if (weapon != null)
+            {
+                weapon.enabled = false;
+            }
+
+            SetVisualActive(false);
+            AmmoChanged?.Invoke();
+        }
+
         public bool GrantWeapon(Projectile projectileOverride, GameObject flashOverride)
         {
             return GrantWeapon(projectileOverride, flashOverride, LootRarity.Common);

@@ -13,7 +13,7 @@ namespace NeonRoyale.EditorTools
         private const string ScenePath = "Assets/Scenes/NeonDistrict.unity";
         private const string SpawnerName = "Medkit Pickup Spawner";
         private const string VersionMarkerPath = "Assets/Resources/Items/World/Medkit/MedkitMapSpawner.version.txt";
-        private const string InstallerVersion = "2_auto_reinstall_after_prototype_build";
+        private const string InstallerVersion = "3_scaled_pickups";
         private const int DesiredSpawnCount = 12;
 
         private const string CommonPrefabPath = "Assets/Resources/Items/World/Medkit/Pickups/NR_Pickup_Medkit_Common.prefab";
@@ -108,10 +108,10 @@ namespace NeonRoyale.EditorTools
             serializedSpawner.FindProperty("useDeterministicSeed").boolValue = false;
             serializedSpawner.FindProperty("deterministicSeed").intValue = 7319;
             serializedSpawner.FindProperty("obstacleMask").intValue = ~0;
-            serializedSpawner.FindProperty("clearanceHalfExtents").vector3Value = new Vector3(0.95f, 0.65f, 0.78f);
+            serializedSpawner.FindProperty("clearanceHalfExtents").vector3Value = new Vector3(0.58f, 0.42f, 0.48f);
             serializedSpawner.FindProperty("clearanceGroundLift").floatValue = 0.1f;
-            serializedSpawner.FindProperty("overheadClearance").floatValue = 2.4f;
-            serializedSpawner.FindProperty("overheadRadius").floatValue = 0.45f;
+            serializedSpawner.FindProperty("overheadClearance").floatValue = 1.55f;
+            serializedSpawner.FindProperty("overheadRadius").floatValue = 0.34f;
             serializedSpawner.FindProperty("groundOffset").floatValue = 0.04f;
             serializedSpawner.FindProperty("commonWeight").floatValue = 0.55f;
             serializedSpawner.FindProperty("rareWeight").floatValue = 0.28f;

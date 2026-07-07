@@ -17,10 +17,21 @@ MonoBehaviour:
   shortDescription: 'Tanque fiestero: fuerza, resistencia y presion frontal.'
   faunaClass: 0
   abilityRole: 2
-  abilitySummary: 'Pasiva: recibe 6% menos dano de combate.'
+  abilitySummary: 'Pasiva: recibe 6% menos dano de combate.
+
+    Activa: Pisoton
+    Neon dana, empuja enemigos cercanos y activa escudo breve.'
   prefab: {fileID: 8500604780595037648, guid: d3273e74e47e87943930037ec66f8da4, type: 3}
   primaryNeonColor: {r: 1, g: 0.88, b: 0.1, a: 1}
   secondaryNeonColor: {r: 0.44, g: 0.32, b: 0.68, a: 1}
   maxHealth: 135
   moveSpeed: 5.15
   sprintSpeed: 7.4
+  bodyTypeLabel: Tanque pesado
+  visualHeightMeters: 2.1
+  loreWeightKg: 260
+  approximateWidthMeters: 1.2
+  gameplayMass: 180
+  colliderHeight: 2.1
+  colliderRadius: 0.55
+  colliderCenterY: 1.05

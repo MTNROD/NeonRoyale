@@ -348,6 +348,11 @@ namespace NeonRoyale.Player
                 return "No disponible";
             }
 
+            if (!loadout.HasWeapon)
+            {
+                return "E / X Recoger";
+            }
+
             float requiredHoldSeconds = GetWeaponHoldSeconds(weaponPickup);
             if (heldWeaponPickup == weaponPickup)
             {
@@ -361,6 +366,12 @@ namespace NeonRoyale.Player
 
         private float GetWeaponHoldSeconds(WeaponPickup weaponPickup)
         {
+            EnsureLoadout();
+            if (loadout == null || !loadout.HasWeapon)
+            {
+                return 0f;
+            }
+
             if (gameplayProfile == null)
             {
                 gameplayProfile = GetComponent<CharacterGameplayProfile>();

@@ -9,6 +9,7 @@ namespace NeonRoyale.UI
     {
         private const float DeadZone = 0.12f;
         private const float Speed = 1550f;
+        private const float MouseSuppressAfterGamepadSeconds = 0.35f;
 
         private RectTransform cursorRect;
         private Vector2 screenPosition;
@@ -16,6 +17,8 @@ namespace NeonRoyale.UI
         private bool initialized;
         private bool mouseInitialized;
         private bool hidingNativeCursor;
+        private bool usingGamepadCursor;
+        private float suppressMouseUntil;
 
         public void Ensure(Transform owner, string cursorName)
         {
@@ -67,8 +70,8 @@ namespace NeonRoyale.UI
             cursorRect.gameObject.SetActive(visible);
             if (visible)
             {
-                VirtualCursorNativeCursor.SetHidden(ref hidingNativeCursor, true);
                 cursorRect.SetAsLastSibling();
+                UpdateNativeCursorVisibility();
             }
             else
             {
@@ -78,8 +81,15 @@ namespace NeonRoyale.UI
 
         public void ResetToSelection(Button[] buttons, int selectedIndex)
         {
+            if (cursorRect == null)
+            {
+                return;
+            }
+
             initialized = false;
             mouseInitialized = false;
+            usingGamepadCursor = false;
+            UpdateNativeCursorVisibility();
             InitializePosition(buttons, selectedIndex);
         }
 
@@ -140,6 +150,9 @@ namespace NeonRoyale.UI
             screenPosition += pointerMove * Speed * Time.unscaledDeltaTime;
             ClampScreenPosition();
             cursorRect.position = screenPosition;
+            usingGamepadCursor = true;
+            suppressMouseUntil = Time.unscaledTime + MouseSuppressAfterGamepadSeconds;
+            UpdateNativeCursorVisibility();
             return true;
         }
 
@@ -156,10 +169,18 @@ namespace NeonRoyale.UI
             bool mouseMoved = (mousePosition - lastMouseScreenPosition).sqrMagnitude > 0.25f;
             bool mouseClicked = Input.GetMouseButtonDown(0);
             lastMouseScreenPosition = mousePosition;
+            if (!mouseClicked && Time.unscaledTime < suppressMouseUntil)
+            {
+                return false;
+            }
+
             if (!mouseMoved && !mouseClicked)
             {
                 return false;
             }
+
+            usingGamepadCursor = false;
+            UpdateNativeCursorVisibility();
 
             screenPosition = mousePosition;
             ClampScreenPosition();
@@ -263,6 +284,11 @@ namespace NeonRoyale.UI
             const float margin = 10f;
             screenPosition.x = Mathf.Clamp(screenPosition.x, margin, Screen.width - margin);
             screenPosition.y = Mathf.Clamp(screenPosition.y, margin, Screen.height - margin);
+        }
+
+        private void UpdateNativeCursorVisibility()
+        {
+            VirtualCursorNativeCursor.SetHidden(ref hidingNativeCursor, usingGamepadCursor && cursorRect != null && cursorRect.gameObject.activeInHierarchy);
         }
 
         private void ReleaseNativeCursor()

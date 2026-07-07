@@ -1,4 +1,5 @@
 using NeonRoyale.Combat;
+using NeonRoyale.Core;
 using UnityEngine;
 
 namespace NeonRoyale.Game
@@ -18,6 +19,12 @@ namespace NeonRoyale.Game
 
         private void Start()
         {
+            if (CharacterSelectionState.IsTrainingMode)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+
             startTime = Time.time;
             CurrentRadius = initialRadius;
         }

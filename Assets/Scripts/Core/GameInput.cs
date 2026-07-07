@@ -23,6 +23,7 @@ namespace NeonRoyale.Core
         private static DigitalState medkitState;
         private static DigitalState shieldState;
         private static DigitalState speedBoostState;
+        private static DigitalState activeAbilityState;
         private static DigitalState selectedItemState;
         private static DigitalState menuSubmitState;
         private static DigitalState menuPreviousState;
@@ -110,6 +111,15 @@ namespace NeonRoyale.Core
             }
         }
 
+        public static bool SprintDown
+        {
+            get
+            {
+                UpdateState(ref sprintState, ReadSprintHeld());
+                return sprintState.Down;
+            }
+        }
+
         public static bool InteractDown
         {
             get
@@ -179,6 +189,15 @@ namespace NeonRoyale.Core
             {
                 UpdateState(ref speedBoostState, ReadSpeedBoostHeld());
                 return speedBoostState.Down;
+            }
+        }
+
+        public static bool ActiveAbilityDown
+        {
+            get
+            {
+                UpdateState(ref activeAbilityState, ReadActiveAbilityHeld());
+                return activeAbilityState.Down;
             }
         }
 
@@ -348,6 +367,7 @@ namespace NeonRoyale.Core
             PrimeState(ref medkitState, ReadMedkitHeld());
             PrimeState(ref shieldState, ReadShieldHeld());
             PrimeState(ref speedBoostState, ReadSpeedBoostHeld());
+            PrimeState(ref activeAbilityState, ReadActiveAbilityHeld());
             PrimeState(ref selectedItemState, ReadSelectedItemUseHeld());
         }
 
@@ -424,14 +444,12 @@ namespace NeonRoyale.Core
             Gamepad gamepad = Gamepad.current;
             if (gamepad != null)
             {
-                return gamepad.leftTrigger.ReadValue() > TriggerThreshold ||
-                    gamepad.leftShoulder.isPressed;
+                return gamepad.leftTrigger.ReadValue() > TriggerThreshold;
             }
 #endif
 
             bool playStation = HasPlayStationController();
-            return Input.GetKey(KeyCode.JoystickButton4) ||
-                (playStation && Input.GetKey(KeyCode.JoystickButton6)) ||
+            return (playStation && Input.GetKey(KeyCode.JoystickButton6)) ||
                 ReadOptionalAxis("GamepadLeftTrigger") > TriggerThreshold ||
                 ReadOptionalAxis("GamepadSharedTriggers") < -TriggerThreshold;
         }
@@ -496,6 +514,20 @@ namespace NeonRoyale.Core
             return Input.GetKey(KeyCode.Alpha3) ||
                 Input.GetKey(KeyCode.Keypad3) ||
                 ReadDPadRightHeld();
+        }
+
+        private static bool ReadActiveAbilityHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Gamepad gamepad = Gamepad.current;
+            if (gamepad != null && gamepad.leftShoulder.isPressed)
+            {
+                return true;
+            }
+#endif
+
+            return Input.GetKey(KeyCode.Q) ||
+                Input.GetKey(KeyCode.JoystickButton4);
         }
 
         private static bool ReadSelectedItemUseHeld()

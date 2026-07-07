@@ -17,10 +17,21 @@ MonoBehaviour:
   shortDescription: 'Hacker urbano: sigilo, velocidad y rutas de entrada.'
   faunaClass: 0
   abilityRole: 1
-  abilitySummary: 'Pasiva: recoge armas 28% mas rapido y se mueve mejor agachado.'
+  abilitySummary: 'Pasiva: recoge armas 28% mas rapido y se mueve mejor agachado.
+
+    Activa:
+    Interferencia Holo crea senuelo y reposiciona con velocidad.'
   prefab: {fileID: 4275903174685652973, guid: 78b031be73e44964da21d0f7eadb27ff, type: 3}
   primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
   secondaryNeonColor: {r: 0.25, g: 0.27, b: 0.32, a: 1}
   maxHealth: 88
   moveSpeed: 7.1
   sprintSpeed: 10.4
+  bodyTypeLabel: Agil, delgado, infiltrador
+  visualHeightMeters: 1.45
+  loreWeightKg: 42
+  approximateWidthMeters: 0.5
+  gameplayMass: 45
+  colliderHeight: 1.45
+  colliderRadius: 0.25
+  colliderCenterY: 0.725

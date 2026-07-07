@@ -35,5 +35,15 @@ namespace NeonRoyale.Core
         public float maxHealth = 100f;
         public float moveSpeed = 6f;
         public float sprintSpeed = 9f;
+        public string bodyTypeLabel;
+        public float visualHeightMeters = 1.75f;
+        public float loreWeightKg = 100f;
+        public float approximateWidthMeters = 0.75f;
+        public float gameplayMass = 100f;
+        public float colliderHeight = 1.75f;
+        public float colliderRadius = 0.38f;
+        public float colliderCenterY = 0.875f;
+
+        public Vector3 ColliderCenter => new Vector3(0f, colliderCenterY, 0f);
     }
 }

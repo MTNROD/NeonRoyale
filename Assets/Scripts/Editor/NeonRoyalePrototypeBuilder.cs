@@ -28,6 +28,30 @@ namespace NeonRoyale.EditorTools
         private const string CharactersFolder = "Assets/Prefabs/Characters";
         private const string CombatFolder = "Assets/Prefabs/Combat";
 
+        private struct CharacterBodySpec
+        {
+            public CharacterBodySpec(float visualHeightMeters, float loreWeightKg, float approximateWidthMeters, string bodyTypeLabel, float gameplayMass, float colliderHeight, float colliderRadius, float colliderCenterY)
+            {
+                VisualHeightMeters = visualHeightMeters;
+                LoreWeightKg = loreWeightKg;
+                ApproximateWidthMeters = approximateWidthMeters;
+                BodyTypeLabel = bodyTypeLabel;
+                GameplayMass = gameplayMass;
+                ColliderHeight = colliderHeight;
+                ColliderRadius = colliderRadius;
+                ColliderCenterY = colliderCenterY;
+            }
+
+            public float VisualHeightMeters { get; }
+            public float LoreWeightKg { get; }
+            public float ApproximateWidthMeters { get; }
+            public string BodyTypeLabel { get; }
+            public float GameplayMass { get; }
+            public float ColliderHeight { get; }
+            public float ColliderRadius { get; }
+            public float ColliderCenterY { get; }
+        }
+
         [MenuItem("Neon Royale/Build Prototype Scenes")]
         public static void BuildPrototypeScenes()
         {
@@ -42,6 +66,7 @@ namespace NeonRoyale.EditorTools
 
             EnsureFolders();
             BlasterWorldPrefabBuilder.BuildBlasterRarityPrefabs();
+            MedkitWorldPrefabBuilder.BuildMedkitRarityPrefabs();
 
             Material road = CreateMaterial("NR_Road_Dark", new Color(0.015f, 0.018f, 0.035f), Color.black);
             Material building = CreateMaterial("NR_Building_Night", new Color(0.04f, 0.04f, 0.08f), Color.black);
@@ -60,12 +85,12 @@ namespace NeonRoyale.EditorTools
             Projectile projectile = CreateProjectilePrefab(cyan, impactEffect);
             CharacterDefinition[] characters =
             {
-                CreateCharacter("Panda", CharacterId.Panda, "Lider tranquilo: estrategia, calma bajo presion y lectura de combate.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Leader, "Pasiva: recibe 2% menos dano y tiene 5% mejor control de disparo.", white, cyan, projectile, muzzleFlash, 108f, 6f, 9f),
-                CreateCharacter("Mapache", CharacterId.Raccoon, "Hacker urbano: sigilo, velocidad y rutas de entrada.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Infiltrator, "Pasiva: recoge armas 28% mas rapido y se mueve mejor agachado.", gray, magenta, projectile, muzzleFlash, 88f, 7.1f, 10.4f),
-                CreateCharacter("Hipopotamo", CharacterId.Hippo, "Tanque fiestero: fuerza, resistencia y presion frontal.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Tank, "Pasiva: recibe 6% menos dano de combate.", violet, yellow, projectile, muzzleFlash, 135f, 5.15f, 7.4f),
-                CreateCharacter("Aguila", CharacterId.Eagle, "Piloto veloz: velocidad, precision y reaccion.", CharacterFaunaClass.Bird, CharacterAbilityRole.Speedster, "Pasiva: mejor precision mientras se mueve y menor penalizacion al apuntar.", yellow, cyan, projectile, muzzleFlash, 84f, 7.25f, 10.9f),
-                CreateCharacter("Tiburon", CharacterId.Shark, "Surfista agresivo: presion, movilidad e impacto.", CharacterFaunaClass.Fish, CharacterAbilityRole.Attacker, "Pasiva: gana hasta 8% de dano a corta distancia.", blue, magenta, projectile, muzzleFlash, 110f, 6.55f, 9.7f),
-                CreateCharacter("Tortuga", CharacterId.Turtle, "Defensora tactica: resistencia, estrategia y control.", CharacterFaunaClass.Reptile, CharacterAbilityRole.Defender, "Pasiva: reduce dano al defenderse apuntando o agachada.", green, magenta, projectile, muzzleFlash, 128f, 5.35f, 7.8f)
+                CreateCharacter("Panda", CharacterId.Panda, "Lider tranquilo: estrategia, calma bajo presion y lectura de combate.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Leader, "Pasiva: recibe 2% menos dano y tiene 5% mejor control de disparo.\nActiva: Pulso Zen mejora defensa, precision y cadencia por 5s.", white, cyan, projectile, muzzleFlash, new CharacterBodySpec(1.75f, 110f, 0.85f, "Lider fuerte, robusto", 100f, 1.75f, 0.38f, 0.875f), 108f, 6f, 9f),
+                CreateCharacter("Mapache", CharacterId.Raccoon, "Hacker urbano: sigilo, velocidad y rutas de entrada.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Infiltrator, "Pasiva: recoge armas 28% mas rapido y se mueve mejor agachado.\nActiva: Interferencia Holo crea senuelo y reposiciona con velocidad.", gray, magenta, projectile, muzzleFlash, new CharacterBodySpec(1.45f, 42f, 0.5f, "Agil, delgado, infiltrador", 45f, 1.45f, 0.25f, 0.725f), 88f, 7.1f, 10.4f),
+                CreateCharacter("Hipopotamo", CharacterId.Hippo, "Tanque fiestero: fuerza, resistencia y presion frontal.", CharacterFaunaClass.Mammal, CharacterAbilityRole.Tank, "Pasiva: recibe 6% menos dano de combate.\nActiva: Pisoton Neon dana, empuja enemigos cercanos y activa escudo breve.", violet, yellow, projectile, muzzleFlash, new CharacterBodySpec(2.1f, 260f, 1.2f, "Tanque pesado", 180f, 2.1f, 0.55f, 1.05f), 135f, 5.15f, 7.4f),
+                CreateCharacter("Aguila", CharacterId.Eagle, "Piloto veloz: velocidad, precision y reaccion.", CharacterFaunaClass.Bird, CharacterAbilityRole.Speedster, "Pasiva: mejor precision mientras se mueve y menor penalizacion al apuntar.\nActiva: Impulso Rasante hace dash y da precision temporal.", yellow, cyan, projectile, muzzleFlash, new CharacterBodySpec(1.72f, 62f, 0.6f, "Femenina, atletica, veloz", 60f, 1.72f, 0.28f, 0.86f), 84f, 7.25f, 10.9f),
+                CreateCharacter("Tiburon", CharacterId.Shark, "Surfista agresivo: presion, movilidad e impacto.", CharacterFaunaClass.Fish, CharacterAbilityRole.Attacker, "Pasiva: gana hasta 8% de dano a corta distancia.\nActiva: Frenesi de Caza aumenta velocidad y dano cercano por 4s.", blue, magenta, projectile, muzzleFlash, new CharacterBodySpec(1.92f, 125f, 0.85f, "Musculoso, agresivo", 115f, 1.92f, 0.42f, 0.96f), 110f, 6.55f, 9.7f),
+                CreateCharacter("Tortuga", CharacterId.Turtle, "Defensora tactica: resistencia, estrategia y control.", CharacterFaunaClass.Reptile, CharacterAbilityRole.Defender, "Pasiva: reduce dano al defenderse apuntando o agachada.\nActiva: Caparazon Tactico reduce mucho el dano frontal pero baja movilidad.", green, magenta, projectile, muzzleFlash, new CharacterBodySpec(1.58f, 92f, 0.85f, "Femenina, compacta, defensiva", 85f, 1.58f, 0.42f, 0.79f), 128f, 5.35f, 7.8f)
             };
 
             CharacterRoster roster = CreateRoster(characters);
@@ -74,6 +99,7 @@ namespace NeonRoyale.EditorTools
             ConfigureBuildSettings();
             MedkitMapSpawnInstaller.InstallSpawner();
             BlasterVisualInstaller.InstallVisualsForPrototypeBuild();
+            PandaWardrobeV2Installer.BuildWardrobeV2();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -154,7 +180,7 @@ namespace NeonRoyale.EditorTools
 
             GameObject projectileObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             projectileObject.name = "EnergyProjectile";
-            projectileObject.transform.localScale = Vector3.one * 0.42f;
+            projectileObject.transform.localScale = Vector3.one * 0.18f;
             Object.DestroyImmediate(projectileObject.GetComponent<Rigidbody>());
 
             SphereCollider collider = projectileObject.GetComponent<SphereCollider>();
@@ -162,8 +188,8 @@ namespace NeonRoyale.EditorTools
             Projectile projectile = projectileObject.AddComponent<Projectile>();
             TrailRenderer trail = projectileObject.AddComponent<TrailRenderer>();
             trail.sharedMaterial = material;
-            trail.time = 0.18f;
-            trail.startWidth = 0.42f;
+            trail.time = 0.075f;
+            trail.startWidth = 0.09f;
             trail.endWidth = 0f;
             trail.numCornerVertices = 4;
             Light light = projectileObject.AddComponent<Light>();
@@ -174,7 +200,7 @@ namespace NeonRoyale.EditorTools
             ApplyMaterial(projectileObject, material);
 
             SerializedObject serializedProjectile = new SerializedObject(projectile);
-            serializedProjectile.FindProperty("collisionRadius").floatValue = 0.12f;
+            serializedProjectile.FindProperty("collisionRadius").floatValue = 0.075f;
             serializedProjectile.FindProperty("impactEffectPrefab").objectReferenceValue = impactEffectPrefab;
             serializedProjectile.ApplyModifiedPropertiesWithoutUndo();
 
@@ -188,15 +214,25 @@ namespace NeonRoyale.EditorTools
             string path = $"{CombatFolder}/ImpactEffect.prefab";
             GameObject effectObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             effectObject.name = "ImpactEffect";
-            effectObject.transform.localScale = Vector3.one * 0.2f;
+            effectObject.transform.localScale = Vector3.one * 0.075f;
             Object.DestroyImmediate(effectObject.GetComponent<SphereCollider>());
-            effectObject.AddComponent<ImpactEffect>();
+            ImpactEffect impactEffect = effectObject.AddComponent<ImpactEffect>();
             Light light = effectObject.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = material.color;
-            light.intensity = 2f;
-            light.range = 4f;
+            light.intensity = 0.95f;
+            light.range = 2.4f;
             ApplyMaterial(effectObject, material);
+
+            SerializedObject serializedImpact = new SerializedObject(impactEffect);
+            serializedImpact.FindProperty("lifetime").floatValue = 0.2f;
+            serializedImpact.FindProperty("startScale").floatValue = 0.075f;
+            serializedImpact.FindProperty("endScale").floatValue = 0.52f;
+            serializedImpact.FindProperty("sparkCount").intValue = 8;
+            serializedImpact.FindProperty("sparkDistance").floatValue = 0.32f;
+            serializedImpact.FindProperty("sparkWidth").floatValue = 0.012f;
+            serializedImpact.FindProperty("ringThickness").floatValue = 0.026f;
+            serializedImpact.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(effectObject, path);
             Object.DestroyImmediate(effectObject);
@@ -223,9 +259,9 @@ namespace NeonRoyale.EditorTools
             return prefab;
         }
 
-        private static CharacterDefinition CreateCharacter(string displayName, CharacterId id, string description, CharacterFaunaClass faunaClass, CharacterAbilityRole abilityRole, string abilitySummary, Material bodyMaterial, Material neonMaterial, Projectile projectile, GameObject muzzleFlash, float health, float move, float sprint)
+        private static CharacterDefinition CreateCharacter(string displayName, CharacterId id, string description, CharacterFaunaClass faunaClass, CharacterAbilityRole abilityRole, string abilitySummary, Material bodyMaterial, Material neonMaterial, Projectile projectile, GameObject muzzleFlash, CharacterBodySpec bodySpec, float health, float move, float sprint)
         {
-            GameObject prefab = CreateCharacterPrefab(displayName, bodyMaterial, neonMaterial, projectile, muzzleFlash);
+            GameObject prefab = CreateCharacterPrefab(displayName, bodyMaterial, neonMaterial, projectile, muzzleFlash, bodySpec);
             string path = $"{DataFolder}/{id}.asset";
             CharacterDefinition definition = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(path);
             if (definition == null)
@@ -246,23 +282,33 @@ namespace NeonRoyale.EditorTools
             definition.maxHealth = health;
             definition.moveSpeed = move;
             definition.sprintSpeed = sprint;
+            definition.bodyTypeLabel = bodySpec.BodyTypeLabel;
+            definition.visualHeightMeters = bodySpec.VisualHeightMeters;
+            definition.loreWeightKg = bodySpec.LoreWeightKg;
+            definition.approximateWidthMeters = bodySpec.ApproximateWidthMeters;
+            definition.gameplayMass = bodySpec.GameplayMass;
+            definition.colliderHeight = bodySpec.ColliderHeight;
+            definition.colliderRadius = bodySpec.ColliderRadius;
+            definition.colliderCenterY = bodySpec.ColliderCenterY;
             EditorUtility.SetDirty(definition);
             return definition;
         }
 
-        private static GameObject CreateCharacterPrefab(string displayName, Material bodyMaterial, Material neonMaterial, Projectile projectile, GameObject muzzleFlash)
+        private static GameObject CreateCharacterPrefab(string displayName, Material bodyMaterial, Material neonMaterial, Projectile projectile, GameObject muzzleFlash, CharacterBodySpec bodySpec)
         {
             string path = $"{CharactersFolder}/{displayName}.prefab";
             GameObject root = new GameObject(displayName);
             CharacterController controller = root.AddComponent<CharacterController>();
-            controller.height = 2.2f;
-            controller.radius = 0.45f;
-            controller.center = new Vector3(0f, 1.1f, 0f);
+            controller.height = bodySpec.ColliderHeight;
+            controller.radius = bodySpec.ColliderRadius;
+            controller.center = new Vector3(0f, bodySpec.ColliderCenterY, 0f);
             controller.skinWidth = 0.03f;
-            controller.stepOffset = 0.45f;
+            controller.stepOffset = Mathf.Clamp(bodySpec.ColliderHeight * 0.2f, 0.24f, 0.45f);
             controller.slopeLimit = 45f;
             root.AddComponent<SimpleHealth>();
             root.AddComponent<CharacterGameplayProfile>();
+            root.AddComponent<CharacterActiveAbility>();
+            root.AddComponent<CharacterBodyPhysics>().ConfigureRaw(bodySpec.VisualHeightMeters, bodySpec.LoreWeightKg, bodySpec.ApproximateWidthMeters, bodySpec.GameplayMass, bodySpec.ColliderHeight, bodySpec.ColliderRadius, bodySpec.ColliderCenterY);
             root.AddComponent<CombatantStatusEffects>();
             root.AddComponent<CombatInventory>();
             root.AddComponent<DamageFlash>();
@@ -270,43 +316,52 @@ namespace NeonRoyale.EditorTools
             root.AddComponent<ThirdPersonMotor>();
             root.AddComponent<PickupInteractor>();
             root.AddComponent<InventoryHotbarHud>();
+            root.AddComponent<CharacterAbilityHud>();
             root.AddComponent<FallRespawn>();
             root.AddComponent<WeaponVisualController>();
             WeaponLoadout loadout = root.AddComponent<WeaponLoadout>();
 
+            float bodyHeight = Mathf.Max(0.8f, bodySpec.VisualHeightMeters * 0.68f);
+            float bodyWidth = Mathf.Max(0.3f, bodySpec.ApproximateWidthMeters);
+            float bodyDepth = Mathf.Max(0.3f, bodySpec.ColliderRadius * 1.65f);
+            float headDiameter = Mathf.Clamp(bodySpec.VisualHeightMeters * 0.24f, 0.32f, 0.52f);
+            float headY = Mathf.Min(bodySpec.VisualHeightMeters - headDiameter * 0.42f, bodyHeight + headDiameter * 0.52f);
+
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Cartoon Body";
             body.transform.SetParent(root.transform);
-            body.transform.localPosition = new Vector3(0f, 1.1f, 0f);
-            body.transform.localScale = new Vector3(0.95f, 1.05f, 0.95f);
+            body.transform.localPosition = new Vector3(0f, bodyHeight * 0.5f, 0f);
+            body.transform.localScale = new Vector3(bodyWidth, bodyHeight * 0.5f, bodyDepth);
             Object.DestroyImmediate(body.GetComponent<CapsuleCollider>());
             ApplyMaterial(body, bodyMaterial);
 
             GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             head.name = "Big Head";
             head.transform.SetParent(root.transform);
-            head.transform.localPosition = new Vector3(0f, 2.35f, 0f);
-            head.transform.localScale = Vector3.one * 0.95f;
+            head.transform.localPosition = new Vector3(0f, headY, 0f);
+            head.transform.localScale = Vector3.one * headDiameter;
             Object.DestroyImmediate(head.GetComponent<SphereCollider>());
             ApplyMaterial(head, bodyMaterial);
 
             GameObject visor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             visor.name = "Neon Visor";
             visor.transform.SetParent(head.transform);
-            visor.transform.localPosition = new Vector3(0f, 0.05f, 0.48f);
-            visor.transform.localScale = new Vector3(0.72f, 0.16f, 0.08f);
+            visor.transform.localPosition = new Vector3(0f, 0.03f, headDiameter * 0.5f);
+            visor.transform.localScale = new Vector3(headDiameter * 0.72f, headDiameter * 0.16f, headDiameter * 0.08f);
             Object.DestroyImmediate(visor.GetComponent<BoxCollider>());
             ApplyMaterial(visor, neonMaterial);
 
-            CreateBoot(root.transform, "Left Boot", new Vector3(-0.22f, 0.08f, 0.08f), bodyMaterial);
-            CreateBoot(root.transform, "Right Boot", new Vector3(0.22f, 0.08f, 0.08f), bodyMaterial);
+            float bootSideOffset = Mathf.Clamp(bodyWidth * 0.24f, 0.12f, 0.34f);
+            float bootWidth = Mathf.Clamp(bodyWidth * 0.33f, 0.18f, 0.34f);
+            CreateBoot(root.transform, "Left Boot", new Vector3(-bootSideOffset, 0.08f, 0.08f), new Vector3(bootWidth, 0.16f, Mathf.Max(0.3f, bodyDepth * 0.66f)), bodyMaterial);
+            CreateBoot(root.transform, "Right Boot", new Vector3(bootSideOffset, 0.08f, 0.08f), new Vector3(bootWidth, 0.16f, Mathf.Max(0.3f, bodyDepth * 0.66f)), bodyMaterial);
 
             GameObject muzzle = new GameObject("Muzzle");
             muzzle.transform.SetParent(root.transform);
-            muzzle.transform.localPosition = new Vector3(0f, 1.45f, 0.85f);
+            muzzle.transform.localPosition = new Vector3(0f, Mathf.Clamp(bodySpec.VisualHeightMeters * 0.68f, 0.95f, 1.55f), bodySpec.ColliderRadius + 0.46f);
             muzzle.transform.localRotation = Quaternion.identity;
 
-            GameObject blaster = CreateEquippedBlaster(root.transform, neonMaterial);
+            GameObject blaster = CreateEquippedBlaster(root.transform, neonMaterial, bodySpec);
             blaster.SetActive(false);
 
             SerializedObject loadoutObject = new SerializedObject(loadout);
@@ -322,11 +377,11 @@ namespace NeonRoyale.EditorTools
             return prefab;
         }
 
-        private static GameObject CreateEquippedBlaster(Transform parent, Material material)
+        private static GameObject CreateEquippedBlaster(Transform parent, Material material, CharacterBodySpec bodySpec)
         {
             GameObject blaster = new GameObject("Equipped Energy Blaster");
             blaster.transform.SetParent(parent);
-            blaster.transform.localPosition = new Vector3(0.78f, 1.24f, 0.54f);
+            blaster.transform.localPosition = new Vector3(bodySpec.ColliderRadius + 0.24f, Mathf.Clamp(bodySpec.VisualHeightMeters * 0.56f, 0.78f, 1.18f), bodySpec.ColliderRadius + 0.14f);
             blaster.transform.localRotation = Quaternion.Euler(6f, -8f, -4f);
 
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -397,7 +452,7 @@ namespace NeonRoyale.EditorTools
             visual.transform.SetParent(parent);
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localRotation = Quaternion.identity;
-            visual.transform.localScale = Vector3.one;
+            visual.transform.localScale = Vector3.one * 0.62f;
             visualLight = visual.GetComponentInChildren<Light>(true);
             return true;
         }
@@ -429,13 +484,13 @@ namespace NeonRoyale.EditorTools
             ApplyMaterial(fin, material);
         }
 
-        private static void CreateBoot(Transform parent, string name, Vector3 localPosition, Material material)
+        private static void CreateBoot(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Material material)
         {
             GameObject boot = GameObject.CreatePrimitive(PrimitiveType.Cube);
             boot.name = name;
             boot.transform.SetParent(parent);
             boot.transform.localPosition = localPosition;
-            boot.transform.localScale = new Vector3(0.28f, 0.16f, 0.42f);
+            boot.transform.localScale = localScale;
             Object.DestroyImmediate(boot.GetComponent<BoxCollider>());
             ApplyMaterial(boot, material);
         }
@@ -483,8 +538,9 @@ namespace NeonRoyale.EditorTools
 
             Button previous = CreateButton(canvas.transform, "<", new Vector2(0.32f, 0.58f), new Vector2(74f, 64f));
             Button next = CreateButton(canvas.transform, ">", new Vector2(0.68f, 0.58f), new Vector2(74f, 64f));
-            Button play = CreateButton(canvas.transform, "JUGAR", new Vector2(0.5f, 0.3f), new Vector2(260f, 70f));
-            Button quit = CreateButton(canvas.transform, "SALIR", new Vector2(0.5f, 0.2f), new Vector2(220f, 54f));
+            Button play = CreateButton(canvas.transform, "JUGAR", new Vector2(0.5f, 0.32f), new Vector2(260f, 64f));
+            Button appearance = CreateButton(canvas.transform, "APARIENCIAS", new Vector2(0.5f, 0.235f), new Vector2(260f, 52f));
+            Button quit = CreateButton(canvas.transform, "SALIR", new Vector2(0.5f, 0.155f), new Vector2(220f, 50f));
 
             GameObject controllerObject = new GameObject("MainMenuController");
             MainMenuController controller = controllerObject.AddComponent<MainMenuController>();
@@ -495,11 +551,13 @@ namespace NeonRoyale.EditorTools
             serializedController.FindProperty("primarySwatch").objectReferenceValue = primarySwatch;
             serializedController.FindProperty("secondarySwatch").objectReferenceValue = secondarySwatch;
             serializedController.FindProperty("gameSceneName").stringValue = "NeonDistrict";
+            serializedController.FindProperty("appearanceButton").objectReferenceValue = appearance;
             serializedController.ApplyModifiedPropertiesWithoutUndo();
 
             UnityEventTools.AddPersistentListener(previous.onClick, controller.SelectPrevious);
             UnityEventTools.AddPersistentListener(next.onClick, controller.SelectNext);
             UnityEventTools.AddPersistentListener(play.onClick, controller.Play);
+            UnityEventTools.AddPersistentListener(appearance.onClick, controller.ToggleAppearanceSection);
             UnityEventTools.AddPersistentListener(quit.onClick, controller.Quit);
             EnsureEventSystem();
 
@@ -514,14 +572,14 @@ namespace NeonRoyale.EditorTools
             Camera camera = CreateCamera(new Vector3(0f, 8f, -12f), new Vector3(28f, 0f, 0f), new Color(0.01f, 0.01f, 0.035f));
             ThirdPersonCameraRig rig = camera.gameObject.AddComponent<ThirdPersonCameraRig>();
             SerializedObject serializedRig = new SerializedObject(rig);
-            serializedRig.FindProperty("offset").vector3Value = new Vector3(0f, 2.4f, -6.2f);
-            serializedRig.FindProperty("aimOffset").vector3Value = new Vector3(1.35f, 1.35f, -3.65f);
+            serializedRig.FindProperty("offset").vector3Value = new Vector3(0f, 2.05f, -5.45f);
+            serializedRig.FindProperty("aimOffset").vector3Value = new Vector3(1.15f, 1.12f, -3.15f);
             serializedRig.FindProperty("followSmooth").floatValue = 12f;
             serializedRig.FindProperty("rotationSmooth").floatValue = 18f;
             serializedRig.FindProperty("normalFieldOfView").floatValue = 60f;
             serializedRig.FindProperty("aimFieldOfView").floatValue = 48f;
-            serializedRig.FindProperty("normalPivotHeight").floatValue = 1.5f;
-            serializedRig.FindProperty("crouchPivotHeight").floatValue = 1.05f;
+            serializedRig.FindProperty("normalPivotHeight").floatValue = 1.32f;
+            serializedRig.FindProperty("crouchPivotHeight").floatValue = 0.92f;
             serializedRig.FindProperty("minPitch").floatValue = -68f;
             serializedRig.FindProperty("maxPitch").floatValue = 72f;
             serializedRig.FindProperty("cameraCollisionRadius").floatValue = 0.28f;
@@ -624,7 +682,7 @@ namespace NeonRoyale.EditorTools
             serializedSpawner.FindProperty("maximumGroundHeight").floatValue = 1.35f;
             serializedSpawner.FindProperty("navMeshSampleDistance").floatValue = 8f;
             serializedSpawner.FindProperty("maxAttemptsPerPickup").intValue = 180;
-            serializedSpawner.FindProperty("groundOffset").floatValue = 1.05f;
+            serializedSpawner.FindProperty("groundOffset").floatValue = 0.12f;
             serializedSpawner.FindProperty("commonWeight").floatValue = 0.5f;
             serializedSpawner.FindProperty("rareWeight").floatValue = 0.25f;
             serializedSpawner.FindProperty("epicWeight").floatValue = 0.17f;
@@ -639,7 +697,7 @@ namespace NeonRoyale.EditorTools
             pickupObject.transform.position = ResolvePickupPosition(requestedPosition);
 
             SphereCollider trigger = pickupObject.AddComponent<SphereCollider>();
-            trigger.radius = 1.35f;
+            trigger.radius = 0.86f;
             trigger.isTrigger = true;
 
             GameObject visual = new GameObject("Pickup Visual");
@@ -652,24 +710,24 @@ namespace NeonRoyale.EditorTools
                 body.name = "Floating Blaster Body";
                 body.transform.SetParent(visual.transform);
                 body.transform.localPosition = Vector3.zero;
-                body.transform.localScale = new Vector3(0.35f, 0.22f, 0.9f);
+                body.transform.localScale = new Vector3(0.22f, 0.14f, 0.56f);
                 Object.DestroyImmediate(body.GetComponent<BoxCollider>());
                 ApplyMaterial(body, material);
 
                 GameObject barrel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 barrel.name = "Floating Blaster Barrel";
                 barrel.transform.SetParent(visual.transform);
-                barrel.transform.localPosition = new Vector3(0f, 0.04f, 0.56f);
+                barrel.transform.localPosition = new Vector3(0f, 0.025f, 0.36f);
                 barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                barrel.transform.localScale = new Vector3(0.12f, 0.34f, 0.12f);
+                barrel.transform.localScale = new Vector3(0.075f, 0.22f, 0.075f);
                 Object.DestroyImmediate(barrel.GetComponent<CapsuleCollider>());
                 ApplyMaterial(barrel, material);
 
                 GameObject baseGlow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 baseGlow.name = "Pickup Neon Base";
                 baseGlow.transform.SetParent(visual.transform);
-                baseGlow.transform.localPosition = new Vector3(0f, -0.42f, 0f);
-                baseGlow.transform.localScale = new Vector3(0.82f, 0.035f, 0.82f);
+                baseGlow.transform.localPosition = new Vector3(0f, -0.22f, 0f);
+                baseGlow.transform.localScale = new Vector3(0.54f, 0.024f, 0.54f);
                 Object.DestroyImmediate(baseGlow.GetComponent<CapsuleCollider>());
                 ApplyMaterial(baseGlow, material);
             }
@@ -835,7 +893,7 @@ namespace NeonRoyale.EditorTools
 
             Text controls = CreateText(
                 optionsPanel.transform,
-                "WASD / stick izquierdo - Mover\nMouse / stick derecho - Camara y reticula\nShift / L3 - Correr\nC / B-Circle - Agacharse\nSpace / A-Cross - Saltar\nE / X-Square - Recoger loot o recargar\nTAB / I / Y-Triangle - Abrir mochila\n1 / cruceta arriba - Usar mejor botiquin\n2 / cruceta izquierda - Usar mejor escudo\n3 / cruceta derecha - Usar mejor booster\nClick izquierdo / RT-R2 - Disparar\nClick derecho / LT-L2 - Apuntar\nESC / Menu-Options - Pausar / Continuar",
+                "WASD / stick izquierdo - Mover\nMouse / stick derecho - Camara y reticula\nShift / L3 - Correr, mantener o tocar\nC / B-Circle - Agacharse\nSpace / A-Cross - Saltar\nE / X-Square - Recoger loot o recargar\nTAB / I / Y-Triangle - Abrir mochila\n1 / cruceta arriba - Usar mejor botiquin\n2 / cruceta izquierda - Usar mejor escudo\n3 / cruceta derecha - Usar mejor booster\nClick izquierdo / RT-R2 - Disparar\nClick derecho / LT-L2 - Apuntar\nESC / Menu-Options - Pausar / Continuar",
                 18,
                 TextAnchor.MiddleLeft,
                 new Vector2(0.5f, 0.48f),

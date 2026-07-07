@@ -7,16 +7,16 @@ namespace NeonRoyale.Player
     public sealed class ThirdPersonCameraRig : MonoBehaviour
     {
         [SerializeField] private Transform target;
-        [SerializeField] private Vector3 offset = new Vector3(0f, 2.4f, -6.2f);
-        [SerializeField] private Vector3 aimOffset = new Vector3(1.35f, 1.35f, -3.65f);
+        [SerializeField] private Vector3 offset = new Vector3(0f, 2.05f, -5.45f);
+        [SerializeField] private Vector3 aimOffset = new Vector3(1.15f, 1.12f, -3.15f);
         [SerializeField] private float followSmooth = 12f;
         [SerializeField] private float rotationSmooth = 18f;
         [SerializeField] private float mouseSensitivity = 3f;
         [SerializeField] private float stickSensitivity = 92f;
         [SerializeField] private float normalFieldOfView = 60f;
         [SerializeField] private float aimFieldOfView = 48f;
-        [SerializeField] private float normalPivotHeight = 1.5f;
-        [SerializeField] private float crouchPivotHeight = 1.05f;
+        [SerializeField] private float normalPivotHeight = 1.32f;
+        [SerializeField] private float crouchPivotHeight = 0.92f;
         [SerializeField] private float minPitch = -68f;
         [SerializeField] private float maxPitch = 72f;
         [SerializeField] private float cameraCollisionRadius = 0.28f;

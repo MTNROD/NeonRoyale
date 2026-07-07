@@ -18,10 +18,20 @@ MonoBehaviour:
   faunaClass: 1
   abilityRole: 3
   abilitySummary: 'Pasiva: mejor precision mientras se mueve y menor penalizacion
-    al apuntar.'
+    al apuntar.
+
+    Activa: Impulso Rasante hace dash y da precision temporal.'
   prefab: {fileID: 7578009096037896593, guid: fd0bbd68120a471438b885dde21607e7, type: 3}
   primaryNeonColor: {r: 0, g: 0.85, b: 1, a: 1}
   secondaryNeonColor: {r: 1, g: 0.88, b: 0.1, a: 1}
   maxHealth: 84
   moveSpeed: 7.25
   sprintSpeed: 10.9
+  bodyTypeLabel: Femenina, atletica, veloz
+  visualHeightMeters: 1.72
+  loreWeightKg: 62
+  approximateWidthMeters: 0.6
+  gameplayMass: 60
+  colliderHeight: 1.72
+  colliderRadius: 0.28
+  colliderCenterY: 0.86

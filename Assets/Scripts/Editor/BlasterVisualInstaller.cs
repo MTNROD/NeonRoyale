@@ -29,6 +29,13 @@ namespace NeonRoyale.EditorTools
 
         private static void TryInstallIfNeeded()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorApplication.playModeStateChanged -= RetryInstallAfterPlayMode;
+                EditorApplication.playModeStateChanged += RetryInstallAfterPlayMode;
+                return;
+            }
+
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 EditorApplication.delayCall += TryInstallIfNeeded;
@@ -41,6 +48,17 @@ namespace NeonRoyale.EditorTools
             }
 
             InstallVisuals();
+        }
+
+        private static void RetryInstallAfterPlayMode(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredEditMode)
+            {
+                return;
+            }
+
+            EditorApplication.playModeStateChanged -= RetryInstallAfterPlayMode;
+            EditorApplication.delayCall += TryInstallIfNeeded;
         }
 
         [MenuItem("Neon Royale/Items/Install Blaster 3D Visuals")]
@@ -56,6 +74,12 @@ namespace NeonRoyale.EditorTools
 
         private static void InstallVisuals(bool rebuildBlasterPrefabs)
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("Skipping Neon Blaster visual install while Play Mode is active.");
+                return;
+            }
+
             if (rebuildBlasterPrefabs)
             {
                 BlasterWorldPrefabBuilder.BuildBlasterRarityPrefabs();

@@ -1,0 +1,23 @@
+{
+    "asset": "6690ae046d9c41d4aaec671a0205b066",
+    "fileName": "019f3d90-b6d4-76ec-9379-ab0dae1f4cc0.glb",
+    "prompt": "Separate neon sunglasses accessory only, magenta glowing rectangular frame, dark lenses, thick retro synthwave temples with small cyan detail, game-ready 3D prop, no face or body.",
+    "negativePrompt": "",
+    "model": "model3d-hunyuan-3d-pro-3-1",
+    "modelName": "Hunyuan 3D 3.1 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "6465cc5b58dffaf459d7d558e46ae034",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

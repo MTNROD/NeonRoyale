@@ -1,0 +1,55 @@
+{
+  "name": "com.unity.services.cloudcode",
+  "displayName": "Cloud Code",
+  "version": "2.10.3",
+  "unity": "2021.3",
+  "description": "Run your game logic in the cloud as serverless functions and interact with other backend services.\n\nThis package allows you to call out to Cloud Code from within your project as a secure player.\n\nCloud Code can be used to: \n-Change game logic for all players without re-distributing your game \n-Grant timed rewards \n-Create randomized values",
+  "dependencies": {
+    "com.unity.services.authentication": "3.5.1",
+    "com.unity.services.core": "1.15.1",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.0.2",
+    "com.unity.services.wire": "1.2.3"
+  },
+  "_upm": {
+    "gameService": {
+      "projectDashboardUrl": "https://dashboard.unity3d.com/organizations/{0}/projects/{1}/cloud-code/about",
+      "projectDashboardUrlType": "OrganizationKeyAndProjectGuid"
+    },
+    "supportedPlatforms": [
+      "Android",
+      "iOS",
+      "Linux",
+      "Mac",
+      "PC",
+      "Windows 8 Universal",
+      "Windows 10 Universal"
+    ],
+    "changelog": "### Fixed\n- Updated versions for cloud apis\n- Added Unit test that is not published as part of the template\n- Added .gitignore as part of the template"
+  },
+  "samples": [
+    {
+      "displayName": "Cloud Code Scripts Deployment",
+      "description": "This is a simple sample to deploy and call a Cloud Code Script.",
+      "path": "Samples~/CloudCodeScriptsDeployment"
+    },
+    {
+      "displayName": "Cloud Code Modules Deployment",
+      "description": "This is a simple sample to deploy and call a Cloud Code Module.",
+      "path": "Samples~/CloudCodeModulesDeployment"
+    }
+  ],
+  "relatedPackages": {
+    "com.unity.services.cloudcode.tests": "2.10.3"
+  },
+  "upmCi": {
+    "footprint": "7b7f4899f3ce9f3e72f177adba657d4ae5f61678"
+  },
+  "documentationUrl": "https://docs.unity3d.com/Packages/com.unity.services.cloudcode@2.10/manual/index.html",
+  "repository": {
+    "url": "https://github.cds.internal.unity3d.com/unity/operate-services-sdk.git",
+    "type": "git",
+    "revision": "52a4f4ef133d5d85d6b627f5e39fb9851f5e4012"
+  },
+  "_fingerprint": "a071dc58aed1ff019bede5ee43420ca80d0c381f"
+}

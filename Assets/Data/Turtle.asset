@@ -17,10 +17,21 @@ MonoBehaviour:
   shortDescription: 'Defensora tactica: resistencia, estrategia y control.'
   faunaClass: 3
   abilityRole: 5
-  abilitySummary: 'Pasiva: reduce dano al defenderse apuntando o agachada.'
+  abilitySummary: 'Pasiva: reduce dano al defenderse apuntando o agachada.
+
+    Activa:
+    Caparazon Tactico reduce mucho el dano frontal pero baja movilidad.'
   prefab: {fileID: 6620396295622445098, guid: 8ab9e97d497e8dc4ea73bff20b8017d8, type: 3}
   primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
   secondaryNeonColor: {r: 0.2, g: 1, b: 0.35, a: 1}
   maxHealth: 128
   moveSpeed: 5.35
   sprintSpeed: 7.8
+  bodyTypeLabel: Femenina, compacta, defensiva
+  visualHeightMeters: 1.58
+  loreWeightKg: 92
+  approximateWidthMeters: 0.85
+  gameplayMass: 85
+  colliderHeight: 1.58
+  colliderRadius: 0.42
+  colliderCenterY: 0.79

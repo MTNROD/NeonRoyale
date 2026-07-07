@@ -34,11 +34,11 @@ namespace NeonRoyale.Combat
 
         [Header("Safety")]
         [SerializeField] private LayerMask obstacleMask = ~0;
-        [SerializeField] private Vector3 clearanceHalfExtents = new Vector3(0.95f, 0.7f, 0.95f);
+        [SerializeField] private Vector3 clearanceHalfExtents = new Vector3(0.72f, 0.46f, 0.72f);
         [SerializeField] private float clearanceGroundLift = 0.08f;
-        [SerializeField] private float overheadClearance = 2.15f;
-        [SerializeField] private float overheadRadius = 0.5f;
-        [SerializeField] private float groundOffset = 1.05f;
+        [SerializeField] private float overheadClearance = 1.55f;
+        [SerializeField] private float overheadRadius = 0.36f;
+        [SerializeField] private float groundOffset = 0.12f;
 
         [Header("Rarity Weights")]
         [SerializeField] private float commonWeight = 0.5f;

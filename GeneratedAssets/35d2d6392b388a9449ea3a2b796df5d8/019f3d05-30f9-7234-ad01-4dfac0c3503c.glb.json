@@ -1,0 +1,23 @@
+{
+  "asset": "35d2d6392b388a9449ea3a2b796df5d8",
+  "fileName": "019f3d05-30f9-7234-ad01-4dfac0c3503c.glb",
+  "prompt": "Game-ready stylized anthropomorphic panda base mannequin for Neon Royale, 1.75m tall, robust friendly leader silhouette, neutral A-pose for humanoid rigging, no clothes or accessories, black and white fur, rounded head, small ears, calm expressive face, clean separated body regions for modular wardrobe, low-mid poly, Unity scale 1m per unit.",
+  "negativePrompt": "",
+  "model": "model3d-hunyuan-3d-pro-3-1",
+  "modelName": "Hunyuan 3D 3.1 Pro",
+  "customSeed": -1,
+  "w3CTraceId": "",
+  "feedback": 1,
+  "refinementMode": "Generation",
+  "promptImageReferenceGuid": "bca0baed2fc92084b9ab4cec57558989",
+  "modelReferenceGuid": "",
+  "multiviewFrontGuid": "",
+  "multiviewBackGuid": "",
+  "multiviewLeftGuid": "",
+  "multiviewRightGuid": "",
+  "multiviewTopGuid": "",
+  "multiviewBottomGuid": "",
+  "multiviewLeftFrontGuid": "",
+  "multiviewRightFrontGuid": "",
+  "faceLimit": 40000
+}

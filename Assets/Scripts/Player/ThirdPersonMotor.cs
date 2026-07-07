@@ -37,6 +37,7 @@ namespace NeonRoyale.Player
         private float verticalVelocity;
         private float turnSmoothVelocity;
         private bool isCrouched;
+        private bool sprintToggleActive;
         private float crouchBlend;
 
         public bool IsCrouched => isCrouched;
@@ -56,6 +57,23 @@ namespace NeonRoyale.Player
                 cameraTransform = Camera.main.transform;
             }
 
+            RefreshStandingShape();
+        }
+
+        public void RefreshStandingShape()
+        {
+            if (controller == null)
+            {
+                controller = GetComponent<CharacterController>();
+            }
+
+            if (controller == null)
+            {
+                return;
+            }
+
+            standingHeight = controller.height;
+            standingCenter = controller.center;
             bodyVisual = transform.Find("Cartoon Body");
             headVisual = transform.Find("Big Head");
             muzzle = transform.Find("Muzzle");
@@ -93,6 +111,7 @@ namespace NeonRoyale.Player
             if (localPlayer != null && GameplayCursorLock.IsGameplayInputBlocked)
             {
                 IsAiming = false;
+                sprintToggleActive = false;
                 ApplyBlockedInputMotion();
                 return;
             }
@@ -116,7 +135,7 @@ namespace NeonRoyale.Player
             verticalVelocity += gravity * Time.deltaTime;
 
             Vector3 move = ResolveMoveDirection(inputDirection);
-            float speed = ResolveMoveSpeed();
+            float speed = ResolveMoveSpeed(input);
             Vector3 velocity = move.normalized * speed;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
@@ -194,9 +213,9 @@ namespace NeonRoyale.Player
             return Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
         }
 
-        private float ResolveMoveSpeed()
+        private float ResolveMoveSpeed(Vector2 moveInput)
         {
-            bool canSprint = !isCrouched && !IsAiming && GameInput.SprintHeld;
+            bool canSprint = !isCrouched && !IsAiming && ResolveSprintIntent(moveInput);
             float speed = canSprint ? sprintSpeed : moveSpeed;
 
             if (isCrouched)
@@ -232,6 +251,25 @@ namespace NeonRoyale.Player
             return speed;
         }
 
+        private bool ResolveSprintIntent(Vector2 moveInput)
+        {
+            bool sprintPressed = GameInput.SprintDown;
+            bool sprintHeld = GameInput.SprintHeld;
+            bool hasMoveInput = moveInput.sqrMagnitude > 0.01f;
+            if (!hasMoveInput || isCrouched || IsAiming)
+            {
+                sprintToggleActive = false;
+                return false;
+            }
+
+            if (sprintPressed)
+            {
+                sprintToggleActive = !sprintToggleActive;
+            }
+
+            return sprintHeld || sprintToggleActive;
+        }
+
         private void RotateTowardCamera()
         {
             if (cameraTransform == null)
@@ -263,17 +301,17 @@ namespace NeonRoyale.Player
             {
                 Vector3 crouchedScale = new Vector3(bodyStandingScale.x * 1.08f, bodyStandingScale.y * 0.72f, bodyStandingScale.z * 1.08f);
                 bodyVisual.localScale = Vector3.Lerp(bodyStandingScale, crouchedScale, crouchBlend);
-                bodyVisual.localPosition = Vector3.Lerp(bodyStandingPosition, new Vector3(bodyStandingPosition.x, 0.74f, bodyStandingPosition.z), crouchBlend);
+                bodyVisual.localPosition = Vector3.Lerp(bodyStandingPosition, new Vector3(bodyStandingPosition.x, bodyStandingPosition.y * 0.72f, bodyStandingPosition.z), crouchBlend);
             }
 
             if (headVisual != null)
             {
-                headVisual.localPosition = Vector3.Lerp(headStandingPosition, new Vector3(headStandingPosition.x, 1.72f, headStandingPosition.z), crouchBlend);
+                headVisual.localPosition = Vector3.Lerp(headStandingPosition, new Vector3(headStandingPosition.x, headStandingPosition.y * 0.76f, headStandingPosition.z), crouchBlend);
             }
 
             if (muzzle != null)
             {
-                muzzle.localPosition = Vector3.Lerp(muzzleStandingPosition, new Vector3(muzzleStandingPosition.x, 1.08f, muzzleStandingPosition.z), crouchBlend);
+                muzzle.localPosition = Vector3.Lerp(muzzleStandingPosition, new Vector3(muzzleStandingPosition.x, muzzleStandingPosition.y * 0.74f, muzzleStandingPosition.z), crouchBlend);
             }
 
             if (weaponVisual != null)
@@ -281,7 +319,7 @@ namespace NeonRoyale.Player
                 WeaponVisualController visualController = GetComponent<WeaponVisualController>();
                 if (visualController == null)
                 {
-                    weaponVisual.localPosition = Vector3.Lerp(weaponStandingPosition, new Vector3(weaponStandingPosition.x, 0.96f, weaponStandingPosition.z), crouchBlend);
+                    weaponVisual.localPosition = Vector3.Lerp(weaponStandingPosition, new Vector3(weaponStandingPosition.x, weaponStandingPosition.y * 0.76f, weaponStandingPosition.z), crouchBlend);
                 }
             }
         }

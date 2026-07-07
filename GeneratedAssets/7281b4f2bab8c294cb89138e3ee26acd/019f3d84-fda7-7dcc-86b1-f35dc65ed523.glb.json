@@ -1,0 +1,23 @@
+{
+    "asset": "7281b4f2bab8c294cb89138e3ee26acd",
+    "fileName": "019f3d84-fda7-7dcc-86b1-f35dc65ed523.glb",
+    "prompt": "Pair of separate high-top neon sneakers only, black leather, magenta laces, cyan glowing panda logo, cyan and magenta illuminated soles, futuristic streetwear style, game-ready 3D prop, clean symmetry, no legs or body.",
+    "negativePrompt": "",
+    "model": "model3d-hunyuan-3d-pro-3-1",
+    "modelName": "Hunyuan 3D 3.1 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "dc25088025806b64f9cfc642967f3a27",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

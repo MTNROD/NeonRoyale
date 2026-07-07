@@ -1,0 +1,23 @@
+{
+    "asset": "cf971a7721587f64eb3928eca730553f",
+    "fileName": "019f3d78-b4f4-7de8-b251-cfdabe7d2b14.glb",
+    "prompt": "Separate torso clothing asset only: black leather bomber jacket with hood and open front, black synthwave t-shirt underneath, cyan and magenta neon sleeve stripes, paw patches, zipper details, padded folds. No body, no head, no pants. Modular game-ready 3D clothing piece shaped to fit a robust panda torso.",
+    "negativePrompt": "",
+    "model": "model3d-hunyuan-3d-pro-3-1",
+    "modelName": "Hunyuan 3D 3.1 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "promptImageReferenceGuid": "4500064602e30504c809f2798191c40f",
+    "modelReferenceGuid": "",
+    "multiviewFrontGuid": "",
+    "multiviewBackGuid": "",
+    "multiviewLeftGuid": "",
+    "multiviewRightGuid": "",
+    "multiviewTopGuid": "",
+    "multiviewBottomGuid": "",
+    "multiviewLeftFrontGuid": "",
+    "multiviewRightFrontGuid": "",
+    "faceLimit": -1
+}

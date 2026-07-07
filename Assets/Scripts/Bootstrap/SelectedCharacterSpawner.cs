@@ -49,7 +49,10 @@ namespace NeonRoyale.Bootstrap
 
             GameObject character = Instantiate(selected.prefab, position, rotation);
             character.name = "Player_" + selected.displayName;
+            ConfigureWardrobe(character, selected);
+            CharacterBodyPhysics.Ensure(character, selected);
             ConfigureGameplayProfile(character, selected);
+            ConfigureActiveAbility(character, selected);
 
             if (character.GetComponent<LocalPlayerMarker>() == null)
             {
@@ -69,6 +72,11 @@ namespace NeonRoyale.Bootstrap
             if (character.GetComponent<InventoryHotbarHud>() == null)
             {
                 character.AddComponent<InventoryHotbarHud>();
+            }
+
+            if (character.GetComponent<CharacterAbilityHud>() == null)
+            {
+                character.AddComponent<CharacterAbilityHud>();
             }
 
             ThirdPersonMotor motor = character.GetComponent<ThirdPersonMotor>();
@@ -110,6 +118,80 @@ namespace NeonRoyale.Bootstrap
             }
 
             profile.Configure(selected);
+        }
+
+        private static void ConfigureActiveAbility(GameObject character, CharacterDefinition selected)
+        {
+            CharacterActiveAbility activeAbility = character.GetComponent<CharacterActiveAbility>();
+            if (activeAbility == null)
+            {
+                activeAbility = character.AddComponent<CharacterActiveAbility>();
+            }
+
+            activeAbility.Configure(selected);
+        }
+
+        private static void ConfigureWardrobe(GameObject character, CharacterDefinition selected)
+        {
+            CharacterWardrobeController wardrobe = character.GetComponent<CharacterWardrobeController>();
+            if (wardrobe == null || selected == null)
+            {
+                return;
+            }
+
+            if (wardrobe.DefaultPreset != null)
+            {
+                wardrobe.ApplyPreset(wardrobe.DefaultPreset);
+            }
+
+            WardrobeCatalogDefinition catalog = LoadWardrobeCatalog(selected.id);
+            if (catalog == null)
+            {
+                return;
+            }
+
+            WardrobeSlot[] slots = (WardrobeSlot[])System.Enum.GetValues(typeof(WardrobeSlot));
+            foreach (WardrobeSlot slot in slots)
+            {
+                if (!CharacterSelectionState.TryGetWardrobePiece(selected.id, slot, out string pieceId))
+                {
+                    continue;
+                }
+
+                if (CharacterSelectionState.IsWardrobeSlotCleared(pieceId))
+                {
+                    wardrobe.ClearSlot(slot);
+                    continue;
+                }
+
+                WardrobePieceDefinition piece = FindPiece(catalog, slot, pieceId);
+                if (piece != null)
+                {
+                    wardrobe.Equip(piece);
+                }
+            }
+        }
+
+        private static WardrobeCatalogDefinition LoadWardrobeCatalog(CharacterId characterId)
+        {
+            return characterId == CharacterId.Panda
+                ? Resources.Load<WardrobeCatalogDefinition>("Characters/Panda/Wardrobe/Definitions/NR_Panda_Wardrobe_Catalog")
+                : null;
+        }
+
+        private static WardrobePieceDefinition FindPiece(WardrobeCatalogDefinition catalog, WardrobeSlot slot, string pieceId)
+        {
+            System.Collections.Generic.IReadOnlyList<WardrobePieceDefinition> pieces = catalog.Pieces;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                WardrobePieceDefinition piece = pieces[i];
+                if (piece != null && piece.Slot == slot && piece.PieceId == pieceId)
+                {
+                    return piece;
+                }
+            }
+
+            return null;
         }
 
         private CharacterDefinition ResolveSelectedCharacter()

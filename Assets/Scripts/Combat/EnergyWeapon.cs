@@ -11,8 +11,11 @@ namespace NeonRoyale.Combat
         [SerializeField] private Transform muzzle;
         [SerializeField] private GameObject muzzleFlashPrefab;
         [SerializeField] private float fireRate = 4f;
-        [SerializeField] private float projectileSpeed = 30f;
-        [SerializeField] private float damage = 18f;
+        [SerializeField] private int burstSize = 3;
+        [SerializeField] private float burstShotInterval = 0.08f;
+        [SerializeField] private float burstRecovery = 0.35f;
+        [SerializeField] private float projectileSpeed = 70f;
+        [SerializeField] private float damage = 8f;
         [SerializeField] private float hipFireSpreadDegrees = 3.8f;
         [SerializeField] private float aimedSpreadDegrees = 0.45f;
         [SerializeField] private float maxHipFireAngleFromForward = 82f;
@@ -29,10 +32,15 @@ namespace NeonRoyale.Combat
         private BlasterAudioFeedback audioFeedback;
         private float nextDryFireFeedbackTime;
         private int lastAnnouncedChargeMultiplier = 1;
+        private int burstShotsRemaining;
+        private float lastBurstShotTime;
 
         public Projectile ProjectilePrefab => projectilePrefab;
         public Transform Muzzle => muzzle;
         public float FireRate => fireRate;
+        public int BurstSize => burstSize;
+        public float BurstShotInterval => burstShotInterval;
+        public float BurstRecovery => burstRecovery;
         public float ProjectileSpeed => projectileSpeed;
         public float Damage => damage;
         public NeonBlasterStats CurrentStats => hasAppliedStats ? currentStats : NeonBlasterBalance.GetStats(LootRarity.Common);
@@ -62,6 +70,7 @@ namespace NeonRoyale.Combat
             if (GameplayCursorLock.IsGameplayInputBlocked)
             {
                 isCharging = false;
+                CancelPendingBurst();
                 StopChargeAudio();
                 return;
             }
@@ -83,7 +92,10 @@ namespace NeonRoyale.Combat
             if (GameInput.FireHeld)
             {
                 TryFireFromCamera(1);
+                return;
             }
+
+            CancelPendingBurst();
         }
 
         public void Configure(Projectile projectile, Transform muzzleTransform, GameObject flashPrefab)
@@ -96,13 +108,38 @@ namespace NeonRoyale.Combat
 
         public void ApplyStats(NeonBlasterStats stats)
         {
+            if (hasAppliedStats && AreSameStats(currentStats, stats))
+            {
+                return;
+            }
+
             currentStats = stats;
             hasAppliedStats = true;
             fireRate = stats.FireRate;
+            burstSize = stats.BurstSize;
+            burstShotInterval = stats.BurstShotInterval;
+            burstRecovery = stats.BurstRecovery;
             projectileSpeed = stats.ProjectileSpeed;
             damage = stats.Damage;
             hipFireSpreadDegrees = stats.HipFireSpreadDegrees;
             aimedSpreadDegrees = stats.AimedSpreadDegrees;
+            CancelPendingBurst();
+        }
+
+        private static bool AreSameStats(NeonBlasterStats first, NeonBlasterStats second)
+        {
+            return first.Rarity == second.Rarity
+                && first.MagazineSize == second.MagazineSize
+                && Mathf.Approximately(first.Damage, second.Damage)
+                && Mathf.Approximately(first.FireRate, second.FireRate)
+                && first.BurstSize == second.BurstSize
+                && Mathf.Approximately(first.BurstShotInterval, second.BurstShotInterval)
+                && Mathf.Approximately(first.BurstRecovery, second.BurstRecovery)
+                && Mathf.Approximately(first.ProjectileSpeed, second.ProjectileSpeed)
+                && Mathf.Approximately(first.HipFireSpreadDegrees, second.HipFireSpreadDegrees)
+                && Mathf.Approximately(first.AimedSpreadDegrees, second.AimedSpreadDegrees)
+                && first.ChargedShotEnabled == second.ChargedShotEnabled
+                && string.Equals(first.IconResourcePath, second.IconResourcePath, StringComparison.Ordinal);
         }
 
         public bool TryFireAt(Vector3 targetPoint, float spreadDegrees)
@@ -147,6 +184,7 @@ namespace NeonRoyale.Combat
         {
             if (GameInput.FireDown)
             {
+                CancelPendingBurst();
                 if (!HasMagazineAmmo())
                 {
                     if (!TryAutoReloadIfEmpty())
@@ -236,7 +274,6 @@ namespace NeonRoyale.Combat
                 return false;
             }
 
-            nextFireTime = Time.time + 1f / Mathf.Max(0.01f, fireRate);
             fireDirection.Normalize();
             Quaternion fireRotation = Quaternion.LookRotation(fireDirection);
             Projectile projectile = Instantiate(projectilePrefab, firePoint.position, fireRotation);
@@ -246,6 +283,7 @@ namespace NeonRoyale.Combat
             LastFireDamageMultiplier = visualMultiplier;
             LastFireAmmoCost = ammoCost;
             LastFireTime = Time.time;
+            ScheduleNextFire(visualMultiplier);
             projectile.ConfigureVisuals(visualRarity, visualMultiplier);
             projectile.Launch(fireDirection, projectileSpeed, damage * visualMultiplier, gameObject);
             EnsureAudioFeedback();
@@ -359,6 +397,56 @@ namespace NeonRoyale.Combat
             return Mathf.Max(1, damageMultiplier);
         }
 
+        private void ScheduleNextFire(int damageMultiplier)
+        {
+            if (!ShouldUseBurst(damageMultiplier))
+            {
+                CancelPendingBurst();
+                nextFireTime = Time.time + 1f / ResolveFireRate();
+                return;
+            }
+
+            int resolvedBurstSize = ResolveBurstSize();
+            bool burstExpired = Time.time - lastBurstShotTime > ResolveBurstRecovery() + ResolveBurstShotInterval();
+            if (burstShotsRemaining <= 0 || burstExpired)
+            {
+                burstShotsRemaining = resolvedBurstSize - 1;
+            }
+            else
+            {
+                burstShotsRemaining--;
+            }
+
+            nextFireTime = Time.time + (burstShotsRemaining > 0 ? ResolveBurstShotInterval() : ResolveBurstRecovery());
+            lastBurstShotTime = Time.time;
+        }
+
+        private bool ShouldUseBurst(int damageMultiplier)
+        {
+            return damageMultiplier <= 1 && !CurrentStats.ChargedShotEnabled && ResolveBurstSize() > 1;
+        }
+
+        private int ResolveBurstSize()
+        {
+            return Mathf.Max(1, burstSize);
+        }
+
+        private float ResolveBurstShotInterval()
+        {
+            return Mathf.Max(0.01f, burstShotInterval / ResolveFireRateMultiplier());
+        }
+
+        private float ResolveBurstRecovery()
+        {
+            return Mathf.Max(0.01f, burstRecovery / ResolveFireRateMultiplier());
+        }
+
+        private void CancelPendingBurst()
+        {
+            burstShotsRemaining = 0;
+            lastBurstShotTime = 0f;
+        }
+
         private bool HasMagazineAmmo()
         {
             return HasMagazineAmmo(1);
@@ -409,6 +497,17 @@ namespace NeonRoyale.Combat
             isCharging = false;
             StopChargeAudio();
             return loadout.TryReload();
+        }
+
+        private float ResolveFireRate()
+        {
+            return Mathf.Max(0.01f, fireRate * ResolveFireRateMultiplier());
+        }
+
+        private float ResolveFireRateMultiplier()
+        {
+            CharacterGameplayProfile profile = GetComponent<CharacterGameplayProfile>();
+            return profile != null ? Mathf.Max(0.01f, profile.ResolveFireRateMultiplier()) : 1f;
         }
 
         private void PlayLocalCameraFireImpulse(LootRarity rarity, int damageMultiplier)

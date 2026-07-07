@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a43f30ea9c23462479f3ca9672210be8, type: 3}
+  m_Name: NR_Panda2Clean_Legs_CargoPants
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Core.WardrobePieceDefinition
+  pieceId: wardrobe.panda.panda2clean.legs_cargo_pants
+  displayName: Pantalon cargo neon
+  shortDescription: Pantalon cargo tomado directamente de la carpeta Panda2.
+  characterFit: 0
+  slot: 2
+  prefab: {fileID: 9098345095045127999, guid: a14d39cf1b1329d438c9b259e3507e0a, type: 3}
+  prefabResourcePath: Characters/Panda/Wardrobe/Prefabs/NR_Panda2Clean_Legs_CargoPants
+  localPositionOffset: {x: 0, y: 0, z: 0}
+  localEulerOffset: {x: 0, y: 0, z: 0}
+  localScale: {x: 1, y: 1, z: 1}
+  hideRendererNameContains:
+  - NR_Panda_Body_Legs
+  prototypeOnly: 1

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NeonRoyale.Combat;
+using NeonRoyale.Core;
 using UnityEngine;
 
 namespace NeonRoyale.Game
@@ -14,7 +15,7 @@ namespace NeonRoyale.Game
         private bool matchStarted;
         private string winnerName;
 
-        public int MaxPlayers => maxPlayers;
+        public int MaxPlayers => CharacterSelectionState.ResolveMaxPlayers(maxPlayers);
         public int AliveCount => alivePlayers.Count;
         public bool MatchStarted => matchStarted;
         public bool HasWinner => !string.IsNullOrEmpty(winnerName);
@@ -35,7 +36,7 @@ namespace NeonRoyale.Game
                 matchStarted = true;
             }
 
-            if (matchStarted && alivePlayers.Count == 1)
+            if (!CharacterSelectionState.IsTrainingMode && matchStarted && alivePlayers.Count == 1)
             {
                 winnerName = alivePlayers[0].name;
                 Debug.Log("Winner: " + winnerName);
@@ -45,7 +46,7 @@ namespace NeonRoyale.Game
 
         public void RegisterPlayer(SimpleHealth health)
         {
-            if (health == null || alivePlayers.Contains(health) || alivePlayers.Count >= maxPlayers || !health.IsAlive)
+            if (health == null || alivePlayers.Contains(health) || alivePlayers.Count >= MaxPlayers || !health.IsAlive)
             {
                 return;
             }
@@ -80,7 +81,7 @@ namespace NeonRoyale.Game
             alivePlayers.Remove(health);
             health.Eliminated -= HandlePlayerEliminated;
 
-            if (matchStarted && alivePlayers.Count == 1)
+            if (!CharacterSelectionState.IsTrainingMode && matchStarted && alivePlayers.Count == 1)
             {
                 winnerName = alivePlayers[0].name;
                 Debug.Log("Winner: " + winnerName);

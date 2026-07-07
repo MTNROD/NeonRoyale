@@ -90,6 +90,144 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &513098536449917750
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4252969123604520709}
+  - component: {fileID: 1002958095865191659}
+  - component: {fileID: 1373802504370098569}
+  m_Layer: 0
+  m_Name: HitZone_Body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4252969123604520709
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513098536449917750}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7853694567702429674}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1002958095865191659
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513098536449917750}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.468, y: 0.5504, z: 0.40655997}
+  m_Center: {x: 0, y: 0.4128, z: 0}
+--- !u!114 &1373802504370098569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513098536449917750}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbf3af6d8860a754db47cf391d654164, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterHitZone
+  zoneType: 0
+  damageMultiplier: 0.82
+  ownerHealth: {fileID: 2354460047600681416}
+--- !u!1 &715194936509369427
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8149327717997672888}
+  - component: {fileID: 282868042914945222}
+  - component: {fileID: 3511314150210088203}
+  m_Layer: 0
+  m_Name: HitZone_Head
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8149327717997672888
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715194936509369427}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7853694567702429674}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &282868042914945222
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715194936509369427}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.372, y: 0.3784, z: 0.42503998}
+  m_Center: {x: 0, y: 1.5308, z: 0.02}
+--- !u!114 &3511314150210088203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715194936509369427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbf3af6d8860a754db47cf391d654164, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterHitZone
+  zoneType: 2
+  damageMultiplier: 1.35
+  ownerHealth: {fileID: 2354460047600681416}
 --- !u!1 &1338779165807522110
 GameObject:
   m_ObjectHideFlags: 0
@@ -117,8 +255,8 @@ Transform:
   m_GameObject: {fileID: 1338779165807522110}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.05, z: 0.48}
-  m_LocalScale: {x: 0.72, y: 0.16, z: 0.08}
+  m_LocalPosition: {x: 0, y: 0.03, z: 0.20639999}
+  m_LocalScale: {x: 0.297216, y: 0.066048, z: 0.033024}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2738217610885632345}
@@ -297,8 +435,8 @@ Transform:
   m_GameObject: {fileID: 3178896908136223026}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.1, z: 0}
-  m_LocalScale: {x: 0.95, y: 1.05, z: 0.95}
+  m_LocalPosition: {x: 0, y: 0.5848, z: 0}
+  m_LocalScale: {x: 0.6, y: 0.5848, z: 0.46199998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7853694567702429674}
@@ -387,8 +525,8 @@ Transform:
   m_GameObject: {fileID: 3890441587733701410}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.22, y: 0.08, z: 0.08}
-  m_LocalScale: {x: 0.28, y: 0.16, z: 0.42}
+  m_LocalPosition: {x: -0.14400001, y: 0.08, z: 0.08}
+  m_LocalScale: {x: 0.19800001, y: 0.16, z: 0.30492}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7853694567702429674}
@@ -483,7 +621,7 @@ Transform:
   - {fileID: 6363126063951038465}
   - {fileID: 7615331713037443101}
   - {fileID: 9163389127862456730}
-  - {fileID: 8613161488109709206}
+  - {fileID: 4106923609937107546}
   m_Father: {fileID: 7853694567702429674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5331273754259876030
@@ -603,8 +741,8 @@ Transform:
   m_GameObject: {fileID: 5654436337053992411}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.22, y: 0.08, z: 0.08}
-  m_LocalScale: {x: 0.28, y: 0.16, z: 0.42}
+  m_LocalPosition: {x: 0.14400001, y: 0.08, z: 0.08}
+  m_LocalScale: {x: 0.19800001, y: 0.16, z: 0.30492}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7853694567702429674}
@@ -666,6 +804,75 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5659988612696094680
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2437222058348436168}
+  - component: {fileID: 4519257040023060268}
+  - component: {fileID: 4656871445281397166}
+  m_Layer: 0
+  m_Name: HitZone_Torso
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2437222058348436168
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5659988612696094680}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7853694567702429674}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4519257040023060268
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5659988612696094680}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.528, y: 0.6708, z: 0.46199998}
+  m_Center: {x: 0, y: 0.98899996, z: 0}
+--- !u!114 &4656871445281397166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5659988612696094680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbf3af6d8860a754db47cf391d654164, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterHitZone
+  zoneType: 1
+  damageMultiplier: 1
+  ownerHealth: {fileID: 2354460047600681416}
 --- !u!1 &6563004354386928133
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,7 +898,7 @@ Transform:
   m_GameObject: {fileID: 6563004354386928133}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.45, z: 0.85}
+  m_LocalPosition: {x: 0, y: 1.1696, z: 0.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -799,6 +1006,9 @@ GameObject:
   - component: {fileID: 4000561315028210997}
   - component: {fileID: 2354460047600681416}
   - component: {fileID: 8401286826464666364}
+  - component: {fileID: 7775654689194306459}
+  - component: {fileID: 4314324438480711168}
+  - component: {fileID: 955713318595612509}
   - component: {fileID: 3490805388448077237}
   - component: {fileID: 6790138108915453280}
   - component: {fileID: 1222976450255531273}
@@ -806,6 +1016,7 @@ GameObject:
   - component: {fileID: 1315428452912575250}
   - component: {fileID: 2574807702290665662}
   - component: {fileID: 2166960506619809078}
+  - component: {fileID: 5543630320325600983}
   - component: {fileID: 3617732451198485642}
   - component: {fileID: 5087288258420034467}
   - component: {fileID: 4104128467514789581}
@@ -829,6 +1040,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 8149327717997672888}
+  - {fileID: 2437222058348436168}
+  - {fileID: 4252969123604520709}
   - {fileID: 5464049293452307398}
   - {fileID: 2738217610885632345}
   - {fileID: 8752779593776184844}
@@ -855,13 +1069,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 2.2
-  m_Radius: 0.45
+  m_Height: 1.72
+  m_Radius: 0.28
   m_SlopeLimit: 45
-  m_StepOffset: 0.45
+  m_StepOffset: 0.344
   m_SkinWidth: 0.03
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 1.1, z: 0}
+  m_Center: {x: 0, y: 0.86, z: 0}
 --- !u!114 &2354460047600681416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -888,6 +1102,63 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterGameplayProfile
   definition: {fileID: 0}
+--- !u!114 &7775654689194306459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578009096037896593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ff219ce5cc54ee1bf14cf1dbd852a78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterActiveAbility
+  definition: {fileID: 0}
+  impactMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  stompRadius: 6.2
+  stompDamage: 15
+  dashDistance: 6.2
+--- !u!114 &4314324438480711168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578009096037896593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3960bc9298eb84c4dba98f2fe872df55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterBodyPhysics
+  definition: {fileID: 0}
+  visualHeightMeters: 1.72
+  loreWeightKg: 62
+  approximateWidthMeters: 0.6
+  gameplayMass: 60
+  colliderHeight: 1.72
+  colliderRadius: 0.28
+  colliderCenterY: 0.86
+  visualRootName: Final Panda 3D Visual
+  normalizeVisualHeight: 1
+--- !u!114 &955713318595612509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578009096037896593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 521f2f77669df7e4ab12536029234606, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Combat.CharacterHitboxProfile
+  definition: {fileID: 0}
+  visualHeightMeters: 1.72
+  approximateWidthMeters: 0.6
+  colliderRadius: 0.28
 --- !u!114 &3490805388448077237
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -995,6 +1266,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df8838f41bad2384e9ac237f955e6ace, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.UI.InventoryHotbarHud
+--- !u!114 &5543630320325600983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578009096037896593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c9a60dd4424fe3aebdf5fd4228a2c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.UI.CharacterAbilityHud
+  ability: {fileID: 0}
 --- !u!114 &3617732451198485642
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1079,8 +1363,8 @@ Transform:
   m_GameObject: {fileID: 8702897227756637253}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.35, z: 0}
-  m_LocalScale: {x: 0.95, y: 0.95, z: 0.95}
+  m_LocalPosition: {x: 0, y: 1.384256, z: 0}
+  m_LocalScale: {x: 0.41279998, y: 0.41279998, z: 0.41279998}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4938542975549106511}
@@ -1143,7 +1427,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1001 &8019526141300408904
+--- !u!1001 &2323212509341187972
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -1904,8 +2188,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aed124cfb9fcb3f46a64b9522cb4bea9, type: 3}
---- !u!4 &8613161488109709206 stripped
+--- !u!4 &4106923609937107546 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1784283296674424286, guid: aed124cfb9fcb3f46a64b9522cb4bea9, type: 3}
-  m_PrefabInstance: {fileID: 8019526141300408904}
+  m_PrefabInstance: {fileID: 2323212509341187972}
   m_PrefabAsset: {fileID: 0}
