@@ -73,6 +73,9 @@ namespace NeonRoyale.UI
         private float weaponStatusHideTime;
         private float incomingDamageHideTime;
         private float incomingDamageAmount;
+        private float incomingDamageResolvedDuration;
+        private float incomingDamagePower;
+        private bool incomingDamageCritical;
         private float chargeTierPulseUntil;
         private int lastChargeMultiplier = 1;
         private float hitMarkerPower;
@@ -443,18 +446,22 @@ namespace NeonRoyale.UI
                 return;
             }
 
-            float normalized = Mathf.InverseLerp(incomingDamageHideTime - incomingDamageVisibleDuration, incomingDamageHideTime, Time.time);
+            float duration = Mathf.Max(0.01f, incomingDamageResolvedDuration);
+            float normalized = Mathf.InverseLerp(incomingDamageHideTime - duration, incomingDamageHideTime, Time.time);
             if (Time.time >= incomingDamageHideTime)
             {
                 HideIncomingDamage();
                 return;
             }
 
-            float severity = Mathf.Clamp01(incomingDamageAmount / 45f);
-            float alpha = Mathf.Lerp(0.11f, 0.30f, severity) * (1f - normalized);
+            float severity = Mathf.Clamp01(incomingDamagePower);
+            float alpha = Mathf.Lerp(0.08f, 0.24f, severity) * (1f - normalized);
             if (incomingDamageFlash != null)
             {
-                incomingDamageFlash.color = new Color(1f, 0.04f, 0.11f, alpha);
+                Color flashColor = incomingDamageCritical
+                    ? new Color(1f, 0.04f, 0.34f, alpha)
+                    : new Color(1f, 0.04f, 0.11f, alpha);
+                incomingDamageFlash.color = flashColor;
             }
 
             if (damageDirectionRoot != null && damageDirectionRoot.activeSelf && hasIncomingDamageDirection)
@@ -466,23 +473,25 @@ namespace NeonRoyale.UI
 
                 if (damageDirectionRect != null)
                 {
-                    damageDirectionRect.anchoredPosition = incomingDamageDirection * damageDirectionRadius;
+                    damageDirectionRect.anchoredPosition = incomingDamageDirection * Mathf.Lerp(damageDirectionRadius * 0.92f, damageDirectionRadius, severity);
                     float angle = Mathf.Atan2(incomingDamageDirection.x, incomingDamageDirection.y) * Mathf.Rad2Deg;
                     damageDirectionRect.localRotation = Quaternion.Euler(0f, 0f, -angle);
                 }
 
                 Color back = new Color(0.12f, 0.015f, 0.035f, 0.46f * (1f - normalized));
-                Color front = new Color(1f, 0.16f, 0.18f, Mathf.Lerp(0.95f, 0f, normalized));
+                Color front = incomingDamageCritical
+                    ? new Color(1f, 0.12f, 0.48f, Mathf.Lerp(0.98f, 0f, normalized))
+                    : new Color(1f, 0.16f, 0.18f, Mathf.Lerp(0.9f, 0f, normalized));
                 if (damageDirectionBack != null)
                 {
                     damageDirectionBack.color = back;
-                    damageDirectionBack.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.15f, 0.9f, normalized);
+                    damageDirectionBack.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.04f + severity * 0.12f, 0.9f, normalized);
                 }
 
                 if (damageDirectionBar != null)
                 {
                     damageDirectionBar.color = front;
-                    damageDirectionBar.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.1f, 0.82f, normalized);
+                    damageDirectionBar.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.02f + severity * 0.14f, 0.82f, normalized);
                 }
             }
         }
@@ -1021,7 +1030,7 @@ namespace NeonRoyale.UI
             subscribedLocalHealth = health;
             if (subscribedLocalHealth != null)
             {
-                subscribedLocalHealth.DamagedDetailed += HandleLocalDamaged;
+                subscribedLocalHealth.DamagedWithContext += HandleLocalDamaged;
             }
         }
 
@@ -1029,41 +1038,53 @@ namespace NeonRoyale.UI
         {
             if (subscribedLocalHealth != null)
             {
-                subscribedLocalHealth.DamagedDetailed -= HandleLocalDamaged;
+                subscribedLocalHealth.DamagedWithContext -= HandleLocalDamaged;
                 subscribedLocalHealth = null;
             }
         }
 
-        private void HandleLocalDamaged(SimpleHealth damagedHealth, float amount, SimpleHealth attacker)
+        private void HandleLocalDamaged(SimpleHealth damagedHealth, DamageEvent damageEvent)
         {
-            if (damagedHealth == null || damagedHealth != localHealth || amount <= 0f)
+            if (damagedHealth == null || damagedHealth != localHealth || damageEvent.AppliedDamage <= 0f)
             {
                 return;
             }
 
-            incomingDamageAmount = amount;
-            incomingDamageHideTime = Time.time + incomingDamageVisibleDuration;
+            incomingDamageAmount = damageEvent.AppliedDamage;
+            float damageWeight = Mathf.Clamp01(incomingDamageAmount / 45f);
+            float chargeWeight = Mathf.Clamp01((Mathf.Max(1, damageEvent.DamageMultiplier) - 1f) / 11f);
+            incomingDamagePower = Mathf.Max(damageWeight, chargeWeight * 0.92f, damageEvent.IsCriticalHit ? 0.78f : 0f);
+            incomingDamageCritical = damageEvent.IsCriticalHit || damageEvent.DamageMultiplier >= 8;
+            incomingDamageResolvedDuration = Mathf.Lerp(
+                incomingDamageVisibleDuration * 0.68f,
+                incomingDamageVisibleDuration * (damagedHealth.IsAlive ? 1.18f : 1.5f),
+                incomingDamagePower);
+            incomingDamageHideTime = Time.time + incomingDamageResolvedDuration;
             if (incomingDamageFlash != null)
             {
                 incomingDamageFlash.enabled = true;
             }
 
-            hasIncomingDamageDirection = TryResolveIncomingDamageDirection(attacker, out incomingDamageDirection);
+            hasIncomingDamageDirection = TryResolveIncomingDamageDirection(damageEvent, out incomingDamageDirection);
             if (damageDirectionRoot != null)
             {
                 damageDirectionRoot.SetActive(hasIncomingDamageDirection);
             }
         }
 
-        private bool TryResolveIncomingDamageDirection(SimpleHealth attacker, out Vector2 direction)
+        private bool TryResolveIncomingDamageDirection(DamageEvent damageEvent, out Vector2 direction)
         {
             direction = Vector2.up;
-            if (attacker == null || localHealth == null)
+            if (localHealth == null)
             {
                 return false;
             }
 
-            Vector3 toSource = attacker.transform.position - localHealth.transform.position;
+            Vector3 toSource = damageEvent.HasImpactDirection
+                ? -damageEvent.ImpactDirection
+                : damageEvent.Source != null
+                    ? damageEvent.Source.transform.position - localHealth.transform.position
+                    : Vector3.zero;
             toSource.y = 0f;
             if (toSource.sqrMagnitude <= 0.01f)
             {
@@ -1313,6 +1334,8 @@ namespace NeonRoyale.UI
             }
 
             hasIncomingDamageDirection = false;
+            incomingDamagePower = 0f;
+            incomingDamageCritical = false;
         }
 
         private void PlayEliminationSound()

@@ -19,8 +19,7 @@ MonoBehaviour:
   abilityRole: 4
   abilitySummary: 'Pasiva: gana hasta 8% de dano a corta distancia.
 
-    Activa:
-    Frenesi de Caza aumenta velocidad y dano cercano por 4s.'
+    Activa: Frenesi de Caza aumenta velocidad y dano cercano por 4s.'
   prefab: {fileID: 4064362019141980270, guid: 3d0de7c500d68f74880018217821126d, type: 3}
   primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
   secondaryNeonColor: {r: 0.05, g: 0.25, b: 0.85, a: 1}

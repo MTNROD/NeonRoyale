@@ -1,5 +1,6 @@
 using NeonRoyale.Combat;
 using NeonRoyale.Core;
+using NeonRoyale.Player;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -37,6 +38,7 @@ namespace NeonRoyale.AI
 
         private CharacterController controller;
         private NavMeshAgent agent;
+        private CharacterTraversalController traversal;
         private SimpleHealth self;
         private WeaponLoadout loadout;
         private EnergyWeapon weapon;
@@ -130,6 +132,11 @@ namespace NeonRoyale.AI
             gameplayProfile = GetComponent<CharacterGameplayProfile>();
             activeAbility = GetComponent<CharacterActiveAbility>();
             agent = GetComponent<NavMeshAgent>();
+            traversal = GetComponent<CharacterTraversalController>();
+            if (controller != null && traversal == null)
+            {
+                traversal = gameObject.AddComponent<CharacterTraversalController>();
+            }
 
             if (inventory == null)
             {
@@ -162,6 +169,13 @@ namespace NeonRoyale.AI
             {
                 CancelLegendaryCharge();
                 StopAgent();
+                return;
+            }
+
+            if (traversal != null && traversal.IsTraversing)
+            {
+                CancelLegendaryCharge();
+                verticalVelocity = 0f;
                 return;
             }
 
@@ -667,7 +681,11 @@ namespace NeonRoyale.AI
             if (emptyMagazine || needsChargeAmmo)
             {
                 CancelLegendaryCharge();
-                loadout.TryReload();
+                EnergyWeapon weaponToReload = ResolveWeapon();
+                if (weaponToReload != null)
+                {
+                    weaponToReload.TryStartReload(true);
+                }
             }
         }
 
@@ -1122,6 +1140,14 @@ namespace NeonRoyale.AI
             }
 
             Vector3 direction = velocity.normalized;
+            float approachSpeed = Mathf.Max(moveSpeed, agent.velocity.magnitude);
+            if (traversal != null && traversal.TryStart(direction, approachSpeed, true))
+            {
+                verticalVelocity = 0f;
+                nextJumpTime = Time.time + jumpCooldown;
+                return;
+            }
+
             if (ShouldDropDown(direction, targetPosition))
             {
                 TemporarilyDisableAgent();
@@ -1130,11 +1156,6 @@ namespace NeonRoyale.AI
                 return;
             }
 
-            if (ShouldJumpObstacle(direction))
-            {
-                TemporarilyDisableAgent();
-                Jump(1f);
-            }
         }
 
         private void TryJumpOrDrop(Vector3 direction, Vector3 targetPosition)
@@ -1144,6 +1165,14 @@ namespace NeonRoyale.AI
                 return;
             }
 
+            float approachSpeed = Mathf.Max(moveSpeed, new Vector2(controller.velocity.x, controller.velocity.z).magnitude);
+            if (traversal != null && traversal.TryStart(direction, approachSpeed, true))
+            {
+                verticalVelocity = 0f;
+                nextJumpTime = Time.time + jumpCooldown;
+                return;
+            }
+
             if (ShouldDropDown(direction, targetPosition))
             {
                 Jump(0.75f);
@@ -1151,19 +1180,6 @@ namespace NeonRoyale.AI
                 return;
             }
 
-            if (ShouldJumpObstacle(direction))
-            {
-                Jump(1f);
-            }
-        }
-
-        private bool ShouldJumpObstacle(Vector3 direction)
-        {
-            Vector3 lowOrigin = transform.position + Vector3.up * 0.45f;
-            Vector3 highOrigin = transform.position + Vector3.up * 1.65f;
-            bool lowBlocked = HasBlockingHit(lowOrigin, direction, 1.8f);
-            bool highBlocked = HasBlockingHit(highOrigin, direction, 1.8f);
-            return lowBlocked && !highBlocked;
         }
 
         private bool ShouldDropDown(Vector3 direction, Vector3 targetPosition)

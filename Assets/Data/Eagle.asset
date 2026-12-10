@@ -17,8 +17,7 @@ MonoBehaviour:
   shortDescription: 'Piloto veloz: velocidad, precision y reaccion.'
   faunaClass: 1
   abilityRole: 3
-  abilitySummary: 'Pasiva: mejor precision mientras se mueve y menor penalizacion
-    al apuntar.
+  abilitySummary: 'Pasiva: mejor precision mientras se mueve y menor penalizacion al apuntar.
 
     Activa: Impulso Rasante hace dash y da precision temporal.'
   prefab: {fileID: 7578009096037896593, guid: fd0bbd68120a471438b885dde21607e7, type: 3}

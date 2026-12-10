@@ -99,7 +99,7 @@ namespace NeonRoyale.EditorTools
             ConfigureBuildSettings();
             MedkitMapSpawnInstaller.InstallSpawner();
             BlasterVisualInstaller.InstallVisualsForPrototypeBuild();
-            PandaWardrobeV2Installer.BuildWardrobeV2();
+            PandaBlenderCustomLocomotionInstaller.BuildAndInstall();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -572,14 +572,14 @@ namespace NeonRoyale.EditorTools
             Camera camera = CreateCamera(new Vector3(0f, 8f, -12f), new Vector3(28f, 0f, 0f), new Color(0.01f, 0.01f, 0.035f));
             ThirdPersonCameraRig rig = camera.gameObject.AddComponent<ThirdPersonCameraRig>();
             SerializedObject serializedRig = new SerializedObject(rig);
-            serializedRig.FindProperty("offset").vector3Value = new Vector3(0f, 2.05f, -5.45f);
-            serializedRig.FindProperty("aimOffset").vector3Value = new Vector3(1.15f, 1.12f, -3.15f);
+            serializedRig.FindProperty("offset").vector3Value = new Vector3(0f, 0.7f, -4.1f);
+            serializedRig.FindProperty("aimOffset").vector3Value = new Vector3(0.9f, 0.45f, -2.65f);
             serializedRig.FindProperty("followSmooth").floatValue = 12f;
             serializedRig.FindProperty("rotationSmooth").floatValue = 18f;
-            serializedRig.FindProperty("normalFieldOfView").floatValue = 60f;
-            serializedRig.FindProperty("aimFieldOfView").floatValue = 48f;
-            serializedRig.FindProperty("normalPivotHeight").floatValue = 1.32f;
-            serializedRig.FindProperty("crouchPivotHeight").floatValue = 0.92f;
+            serializedRig.FindProperty("normalFieldOfView").floatValue = 55f;
+            serializedRig.FindProperty("aimFieldOfView").floatValue = 46f;
+            serializedRig.FindProperty("normalPivotHeight").floatValue = 1.18f;
+            serializedRig.FindProperty("crouchPivotHeight").floatValue = 0.83f;
             serializedRig.FindProperty("minPitch").floatValue = -68f;
             serializedRig.FindProperty("maxPitch").floatValue = 72f;
             serializedRig.FindProperty("cameraCollisionRadius").floatValue = 0.28f;
@@ -954,6 +954,7 @@ namespace NeonRoyale.EditorTools
         {
             GameObject cameraObject = new GameObject("Main Camera");
             Camera camera = cameraObject.AddComponent<Camera>();
+            cameraObject.AddComponent<AudioListener>();
             camera.tag = "MainCamera";
             cameraObject.transform.SetPositionAndRotation(position, Quaternion.Euler(euler));
             camera.clearFlags = CameraClearFlags.SolidColor;

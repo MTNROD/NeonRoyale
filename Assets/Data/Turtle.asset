@@ -19,8 +19,7 @@ MonoBehaviour:
   abilityRole: 5
   abilitySummary: 'Pasiva: reduce dano al defenderse apuntando o agachada.
 
-    Activa:
-    Caparazon Tactico reduce mucho el dano frontal pero baja movilidad.'
+    Activa: Caparazon Tactico reduce mucho el dano frontal pero baja movilidad.'
   prefab: {fileID: 6620396295622445098, guid: 8ab9e97d497e8dc4ea73bff20b8017d8, type: 3}
   primaryNeonColor: {r: 1, g: 0, b: 0.8, a: 1}
   secondaryNeonColor: {r: 0.2, g: 1, b: 0.35, a: 1}

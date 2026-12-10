@@ -24,7 +24,24 @@ namespace NeonRoyale.EditorTools
                 return;
             }
 
+            EditorApplication.playModeStateChanged -= GuardInstallDuringPlayModeTransition;
+            EditorApplication.playModeStateChanged += GuardInstallDuringPlayModeTransition;
             EditorApplication.delayCall += TryInstallIfNeeded;
+        }
+
+        private static void GuardInstallDuringPlayModeTransition(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.ExitingEditMode || state == PlayModeStateChange.EnteredPlayMode)
+            {
+                EditorApplication.delayCall -= TryInstallIfNeeded;
+                return;
+            }
+
+            if (state == PlayModeStateChange.EnteredEditMode)
+            {
+                EditorApplication.delayCall -= TryInstallIfNeeded;
+                EditorApplication.delayCall += TryInstallIfNeeded;
+            }
         }
 
         private static void TryInstallIfNeeded()
@@ -86,6 +103,13 @@ namespace NeonRoyale.EditorTools
             }
 
             int updatedCharacters = InstallCharacterVisuals();
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorApplication.playModeStateChanged -= RetryInstallAfterPlayMode;
+                EditorApplication.playModeStateChanged += RetryInstallAfterPlayMode;
+                return;
+            }
+
             int updatedPickups = InstallScenePickupVisuals();
 
             WriteVersionMarker();
@@ -109,6 +133,11 @@ namespace NeonRoyale.EditorTools
             for (int i = 0; i < guids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (path.Contains("/Validation/"))
+                {
+                    continue;
+                }
+
                 GameObject root = PrefabUtility.LoadPrefabContents(path);
                 if (root == null)
                 {
@@ -150,6 +179,11 @@ namespace NeonRoyale.EditorTools
 
         private static int InstallScenePickupVisuals()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return 0;
+            }
+
             Scene previousActiveScene = SceneManager.GetActiveScene();
             bool closeSceneAfterInstall;
             Scene scene = GetOrOpenScene(out closeSceneAfterInstall);
@@ -329,7 +363,7 @@ namespace NeonRoyale.EditorTools
             }
 
             string scenePath = ToAbsolutePath(ScenePath);
-            if (!File.Exists(scenePath) || !File.ReadAllText(scenePath).Contains("Physical Neon Blaster Visual"))
+            if (!File.Exists(scenePath) || BlasterWorldPrefabBuilder.LoadEquippedVisualPrefab() == null)
             {
                 return false;
             }

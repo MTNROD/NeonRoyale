@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace NeonRoyale.Player
 {
+    [DefaultExecutionOrder(-900)]
     [DisallowMultipleComponent]
     public sealed class CharacterWardrobeController : MonoBehaviour
     {
@@ -23,10 +24,12 @@ namespace NeonRoyale.Player
         private readonly HashSet<Renderer> baseHiddenRenderers = new HashSet<Renderer>();
         private readonly Dictionary<string, Transform> boneLookup = new Dictionary<string, Transform>();
         private Transform wardrobeRoot;
+        private WardrobeSkinSource skinSource;
 
         public CharacterId CharacterId => characterId;
         public Transform VisualRoot => visualRoot;
         public WardrobePresetDefinition DefaultPreset => defaultPreset;
+        public int EquippedPieceCount => equippedPieces.Count;
 
         private void Awake()
         {
@@ -143,6 +146,7 @@ namespace NeonRoyale.Player
             instance.transform.localScale = Vector3.Scale(prefabLocalScale, piece.LocalScale);
 
             SetRenderersEnabled(instance, true);
+            SkinStaticMeshes(instance);
             RemapSkinnedMeshes(instance);
             equippedPieces[piece.Slot] = instance;
             equippedDefinitions[piece.Slot] = piece;
@@ -245,12 +249,14 @@ namespace NeonRoyale.Player
         private void RebuildBoneLookup()
         {
             boneLookup.Clear();
+            skinSource = null;
             if (visualRoot == null)
             {
                 return;
             }
 
-            Transform[] bones = visualRoot.GetComponentsInChildren<Transform>(true);
+            Transform skeletonRoot = ResolveActiveSkeletonRoot();
+            Transform[] bones = skeletonRoot.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < bones.Length; i++)
             {
                 Transform bone = bones[i];
@@ -282,6 +288,156 @@ namespace NeonRoyale.Player
                     renderer.enabled = enabled;
                 }
             }
+        }
+
+        private Transform ResolveActiveSkeletonRoot()
+        {
+            Animator[] animators = visualRoot.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < animators.Length; i++)
+            {
+                Animator candidate = animators[i];
+                if (candidate != null
+                    && candidate.isActiveAndEnabled
+                    && candidate.transform.Find("Root/Hip") != null)
+                {
+                    return candidate.transform;
+                }
+            }
+
+            return visualRoot;
+        }
+
+        private void SkinStaticMeshes(GameObject instance)
+        {
+            MeshFilter[] meshFilters = instance.GetComponentsInChildren<MeshFilter>(true);
+            if (meshFilters.Length == 0)
+            {
+                return;
+            }
+
+            WardrobeSkinSource source = ResolveSkinSource();
+            if (source == null)
+            {
+                Debug.LogWarning($"{name} cannot skin {instance.name} because the active Panda skeleton has no readable body skin.");
+                return;
+            }
+
+            RuntimeWardrobeMeshOwner meshOwner = instance.GetComponent<RuntimeWardrobeMeshOwner>();
+            if (meshOwner == null)
+            {
+                meshOwner = instance.AddComponent<RuntimeWardrobeMeshOwner>();
+            }
+
+            for (int i = 0; i < meshFilters.Length; i++)
+            {
+                MeshFilter filter = meshFilters[i];
+                MeshRenderer renderer = filter != null ? filter.GetComponent<MeshRenderer>() : null;
+                Mesh mesh = filter != null ? filter.sharedMesh : null;
+                if (renderer == null || mesh == null || !mesh.isReadable)
+                {
+                    continue;
+                }
+
+                Vector3[] vertices = mesh.vertices;
+                BoneWeight[] weights = new BoneWeight[vertices.Length];
+                bool hasWeights = true;
+                for (int vertexIndex = 0; vertexIndex < vertices.Length; vertexIndex++)
+                {
+                    Vector3 point = visualRoot.InverseTransformPoint(filter.transform.TransformPoint(vertices[vertexIndex]));
+                    if (!source.TryFindNearestWeight(point, out weights[vertexIndex]))
+                    {
+                        hasWeights = false;
+                        break;
+                    }
+                }
+
+                if (!hasWeights)
+                {
+                    continue;
+                }
+
+                Material[] sharedMaterials = renderer.sharedMaterials;
+                UnityEngine.Rendering.ShadowCastingMode shadowCastingMode = renderer.shadowCastingMode;
+                bool receiveShadows = renderer.receiveShadows;
+                UnityEngine.Rendering.LightProbeUsage lightProbeUsage = renderer.lightProbeUsage;
+                UnityEngine.Rendering.ReflectionProbeUsage reflectionProbeUsage = renderer.reflectionProbeUsage;
+                MotionVectorGenerationMode motionVectorMode = renderer.motionVectorGenerationMode;
+                uint renderingLayerMask = renderer.renderingLayerMask;
+
+                Mesh skinnedMesh = Instantiate(mesh);
+                skinnedMesh.name = mesh.name + "_RuntimeSkinned";
+                Matrix4x4[] bindPoses = new Matrix4x4[source.Bones.Length];
+                for (int boneIndex = 0; boneIndex < source.Bones.Length; boneIndex++)
+                {
+                    bindPoses[boneIndex] = source.Bones[boneIndex].worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                }
+
+                skinnedMesh.bindposes = bindPoses;
+                skinnedMesh.boneWeights = weights;
+
+                // Adding a SkinnedMeshRenderer removes the incompatible MeshRenderer immediately,
+                // so all renderer state must be captured before this call.
+                SkinnedMeshRenderer skinnedRenderer = filter.gameObject.AddComponent<SkinnedMeshRenderer>();
+                skinnedRenderer.bones = source.Bones;
+                skinnedRenderer.rootBone = source.RootBone;
+                skinnedRenderer.localBounds = ExpandBounds(mesh.bounds, 1.4f);
+                skinnedRenderer.updateWhenOffscreen = true;
+                skinnedRenderer.shadowCastingMode = shadowCastingMode;
+                skinnedRenderer.receiveShadows = receiveShadows;
+                skinnedRenderer.lightProbeUsage = lightProbeUsage;
+                skinnedRenderer.reflectionProbeUsage = reflectionProbeUsage;
+                skinnedRenderer.motionVectorGenerationMode = motionVectorMode;
+                skinnedRenderer.renderingLayerMask = renderingLayerMask;
+                skinnedRenderer.sharedMaterials = sharedMaterials;
+                skinnedRenderer.sharedMesh = skinnedMesh;
+
+                meshOwner.Track(skinnedMesh);
+                Destroy(filter);
+            }
+        }
+
+        private WardrobeSkinSource ResolveSkinSource()
+        {
+            if (skinSource != null)
+            {
+                return skinSource;
+            }
+
+            Transform skeletonRoot = ResolveActiveSkeletonRoot();
+            SkinnedMeshRenderer[] renderers = skeletonRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            SkinnedMeshRenderer bodyRenderer = null;
+            int largestVertexCount = 0;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                SkinnedMeshRenderer candidate = renderers[i];
+                Mesh mesh = candidate != null ? candidate.sharedMesh : null;
+                if (candidate == null
+                    || mesh == null
+                    || !mesh.isReadable
+                    || candidate.bones == null
+                    || candidate.bones.Length == 0
+                    || mesh.vertexCount <= largestVertexCount)
+                {
+                    continue;
+                }
+
+                bodyRenderer = candidate;
+                largestVertexCount = mesh.vertexCount;
+            }
+
+            if (bodyRenderer == null)
+            {
+                return null;
+            }
+
+            skinSource = WardrobeSkinSource.Create(bodyRenderer, visualRoot);
+            return skinSource;
+        }
+
+        private static Bounds ExpandBounds(Bounds bounds, float scale)
+        {
+            bounds.extents *= scale;
+            return bounds;
         }
 
         private static void SetHierarchyActive(GameObject instance, bool active)
@@ -442,6 +598,119 @@ namespace NeonRoyale.Player
             return false;
         }
 
+        private sealed class WardrobeSkinSource
+        {
+            private const float CellSize = 0.08f;
+            private const int MaximumSearchRadius = 5;
+
+            private readonly Vector3[] points;
+            private readonly BoneWeight[] weights;
+            private readonly Dictionary<Vector3Int, List<int>> cells;
+
+            private WardrobeSkinSource(
+                Transform[] bones,
+                Transform rootBone,
+                Vector3[] points,
+                BoneWeight[] weights,
+                Dictionary<Vector3Int, List<int>> cells)
+            {
+                Bones = bones;
+                RootBone = rootBone;
+                this.points = points;
+                this.weights = weights;
+                this.cells = cells;
+            }
+
+            public Transform[] Bones { get; }
+            public Transform RootBone { get; }
+
+            public static WardrobeSkinSource Create(SkinnedMeshRenderer renderer, Transform relativeTo)
+            {
+                Mesh mesh = renderer.sharedMesh;
+                Vector3[] vertices = mesh.vertices;
+                BoneWeight[] boneWeights = mesh.boneWeights;
+                if (boneWeights == null || boneWeights.Length != vertices.Length)
+                {
+                    return null;
+                }
+
+                Vector3[] localPoints = new Vector3[vertices.Length];
+                var pointCells = new Dictionary<Vector3Int, List<int>>();
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 point = relativeTo.InverseTransformPoint(renderer.transform.TransformPoint(vertices[i]));
+                    localPoints[i] = point;
+                    Vector3Int cell = ToCell(point);
+                    if (!pointCells.TryGetValue(cell, out List<int> indices))
+                    {
+                        indices = new List<int>();
+                        pointCells.Add(cell, indices);
+                    }
+
+                    indices.Add(i);
+                }
+
+                return new WardrobeSkinSource(
+                    renderer.bones,
+                    renderer.rootBone != null ? renderer.rootBone : renderer.bones[0],
+                    localPoints,
+                    boneWeights,
+                    pointCells);
+            }
+
+            public bool TryFindNearestWeight(Vector3 point, out BoneWeight weight)
+            {
+                int bestIndex = -1;
+                float bestDistance = float.PositiveInfinity;
+                Vector3Int center = ToCell(point);
+                for (int radius = 0; radius <= MaximumSearchRadius && bestIndex < 0; radius++)
+                {
+                    for (int x = -radius; x <= radius; x++)
+                    {
+                        for (int y = -radius; y <= radius; y++)
+                        {
+                            for (int z = -radius; z <= radius; z++)
+                            {
+                                Vector3Int cell = new Vector3Int(center.x + x, center.y + y, center.z + z);
+                                if (!cells.TryGetValue(cell, out List<int> indices))
+                                {
+                                    continue;
+                                }
+
+                                for (int i = 0; i < indices.Count; i++)
+                                {
+                                    int index = indices[i];
+                                    float distance = (points[index] - point).sqrMagnitude;
+                                    if (distance < bestDistance)
+                                    {
+                                        bestDistance = distance;
+                                        bestIndex = index;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (bestIndex < 0)
+                {
+                    weight = default;
+                    return false;
+                }
+
+                weight = weights[bestIndex];
+                return true;
+            }
+
+            private static Vector3Int ToCell(Vector3 point)
+            {
+                return new Vector3Int(
+                    Mathf.FloorToInt(point.x / CellSize),
+                    Mathf.FloorToInt(point.y / CellSize),
+                    Mathf.FloorToInt(point.z / CellSize));
+            }
+        }
+
         private void RestoreHiddenRenderers(WardrobeSlot slot)
         {
             if (!hiddenRenderersBySlot.TryGetValue(slot, out List<Renderer> hidden))
@@ -458,6 +727,30 @@ namespace NeonRoyale.Player
             }
 
             hiddenRenderersBySlot.Remove(slot);
+        }
+    }
+
+    internal sealed class RuntimeWardrobeMeshOwner : MonoBehaviour
+    {
+        private readonly List<Mesh> meshes = new List<Mesh>();
+
+        public void Track(Mesh mesh)
+        {
+            if (mesh != null)
+            {
+                meshes.Add(mesh);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                if (meshes[i] != null)
+                {
+                    Destroy(meshes[i]);
+                }
+            }
         }
     }
 }

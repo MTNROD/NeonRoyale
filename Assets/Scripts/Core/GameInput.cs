@@ -93,6 +93,24 @@ namespace NeonRoyale.Core
             }
         }
 
+        public static bool JumpHeld
+        {
+            get
+            {
+                UpdateState(ref jumpState, ReadJumpHeld());
+                return jumpState.Held;
+            }
+        }
+
+        public static bool JumpUp
+        {
+            get
+            {
+                UpdateState(ref jumpState, ReadJumpHeld());
+                return jumpState.Up;
+            }
+        }
+
         public static bool CrouchDown
         {
             get

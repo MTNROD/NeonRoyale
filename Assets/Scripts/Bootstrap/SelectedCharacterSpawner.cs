@@ -3,6 +3,7 @@ using NeonRoyale.Core;
 using NeonRoyale.Game;
 using NeonRoyale.Player;
 using NeonRoyale.UI;
+using NeonRoyale.World;
 using UnityEngine;
 
 namespace NeonRoyale.Bootstrap
@@ -28,15 +29,28 @@ namespace NeonRoyale.Bootstrap
                 return;
             }
 
-            Vector3 fallbackPosition = spawnPoint != null ? spawnPoint.position : transform.position;
-            Vector3 position = randomizeSpawn
-                ? MatchSpawnResolver.FindRandomSpawn(spawnCenter, spawnRadius, fallbackPosition, minimumSpawnSeparation, maximumSpawnHeight)
-                : MatchSpawnResolver.ResolveNearestValidSpawn(fallbackPosition, maximumSpawnHeight, minimumSpawnSeparation);
-            Quaternion rotation = randomizeSpawn
-                ? Quaternion.Euler(0f, Random.Range(0f, 360f), 0f)
-                : spawnPoint != null ? spawnPoint.rotation : transform.rotation;
+            bool trainingMode = CharacterSelectionState.IsTrainingMode;
+            if (trainingMode)
+            {
+                TrainingTraversalCourse.EnsureForCurrentMode();
+            }
 
-            if (!randomizeSpawn)
+            Vector3 fallbackPosition = trainingMode
+                ? TrainingTraversalCourse.SpawnPosition
+                : spawnPoint != null ? spawnPoint.position : transform.position;
+            bool useRandomSpawn = randomizeSpawn && !trainingMode;
+            Vector3 position = useRandomSpawn
+                ? MatchSpawnResolver.FindRandomSpawn(spawnCenter, spawnRadius, fallbackPosition, minimumSpawnSeparation, maximumSpawnHeight)
+                : trainingMode
+                    ? fallbackPosition
+                    : MatchSpawnResolver.ResolveNearestValidSpawn(fallbackPosition, maximumSpawnHeight, minimumSpawnSeparation);
+            Quaternion rotation = trainingMode
+                ? TrainingTraversalCourse.SpawnRotation
+                : useRandomSpawn
+                    ? Quaternion.Euler(0f, Random.Range(0f, 360f), 0f)
+                    : spawnPoint != null ? spawnPoint.rotation : transform.rotation;
+
+            if (!useRandomSpawn)
             {
                 MatchSpawnResolver.Reserve(position);
             }

@@ -23,7 +23,7 @@ namespace NeonRoyale.EditorTools
         private const string ProjectilePrefabPath = "Assets/Prefabs/Combat/EnergyProjectile.prefab";
         private const string MuzzleFlashPrefabPath = "Assets/Prefabs/Combat/MuzzleFlash.prefab";
         private const float WorldTargetLength = 1.08f;
-        private const float EquippedTargetLength = 0.72f;
+        private const float EquippedTargetLength = WeaponVisualController.EquippedVisualLengthMeters;
         private const float WorldBottomHeight = 0.22f;
         private const float EquippedBottomHeight = -0.08f;
         private const float PickupVisualScale = 0.62f;

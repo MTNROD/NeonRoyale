@@ -10,6 +10,10 @@ namespace NeonRoyale.UI
 {
     public sealed class MainMenuController : MonoBehaviour
     {
+        private const string PandaWardrobeCatalogPath =
+            "Characters/Panda/Wardrobe/Definitions/NR_Panda_Wardrobe_Catalog";
+        private const float PandaPreviewTargetHeight = 6.9f;
+
         [SerializeField] private CharacterRoster roster;
         [SerializeField] private Text characterNameLabel;
         [SerializeField] private Text characterDescriptionLabel;
@@ -1008,7 +1012,9 @@ namespace NeonRoyale.UI
             {
                 appearanceHintLabel.text = CatalogHasAnyPiece(activeAppearanceCatalog)
                     ? "Slot arriba/abajo, pieza izquierda/derecha, confirmar para equipar o quitar."
-                    : "Este personaje aun usa apariencia base.";
+                    : selected.id == CharacterId.Panda && selected.prefab.GetComponent<PandaUnityAIPlayableVisual>() != null
+                        ? "Panda base listo. Atuendo nuevo completo y por piezas pendiente."
+                        : "Este personaje aun usa apariencia base.";
             }
 
             if (appearanceSectionOpen)
@@ -1047,7 +1053,7 @@ namespace NeonRoyale.UI
             {
                 if (pandaWardrobeCatalog == null)
                 {
-                    pandaWardrobeCatalog = Resources.Load<WardrobeCatalogDefinition>("Characters/Panda/Wardrobe/Definitions/NR_Panda_Wardrobe_Catalog");
+                    pandaWardrobeCatalog = Resources.Load<WardrobeCatalogDefinition>(PandaWardrobeCatalogPath);
                 }
 
                 return pandaWardrobeCatalog;
@@ -1310,6 +1316,7 @@ namespace NeonRoyale.UI
             WardrobePieceDefinition selectedPiece = selectedAppearancePieceIndex >= 0 && selectedAppearancePieceIndex < pieceCount
                 ? appearanceSlotPieces[selectedAppearancePieceIndex]
                 : null;
+            bool hasWardrobeOptions = pieceCount > 0;
             bool isEquipped = selectedPiece != null
                 && appearancePreviewWardrobe != null
                 && appearancePreviewWardrobe.TryGetEquippedPiece(slot, out WardrobePieceDefinition equipped)
@@ -1317,17 +1324,53 @@ namespace NeonRoyale.UI
 
             if (appearanceSlotLabel != null)
             {
-                appearanceSlotLabel.text = "Slot\n" + GetSlotLabel(slot);
+                appearanceSlotLabel.text = hasWardrobeOptions ? "Slot\n" + GetSlotLabel(slot) : "Panda\nBase";
             }
 
             if (appearancePieceLabel != null)
             {
-                string pieceName = selectedPiece != null ? selectedPiece.DisplayName : "Sin pieza";
-                string state = selectedPiece == null ? "Quitar este slot" : isEquipped ? "Equipada" : "Disponible";
-                appearancePieceLabel.text = pieceName + "\n" + state;
+                if (!hasWardrobeOptions)
+                {
+                    appearancePieceLabel.text = "Atuendo nuevo\nEn construccion";
+                }
+                else
+                {
+                    string pieceName = selectedPiece != null ? selectedPiece.DisplayName : "Sin pieza";
+                    string state = selectedPiece == null ? "Quitar este slot" : isEquipped ? "Equipada" : "Disponible";
+                    appearancePieceLabel.text = pieceName + "\n" + state;
+                }
             }
 
             SetButtonText(appearanceTogglePieceButton, selectedPiece != null && !isEquipped ? "EQUIPAR" : "QUITAR");
+            if (appearancePreviousSlotButton != null)
+            {
+                appearancePreviousSlotButton.gameObject.SetActive(hasWardrobeOptions);
+                appearancePreviousSlotButton.interactable = hasWardrobeOptions;
+            }
+
+            if (appearanceNextSlotButton != null)
+            {
+                appearanceNextSlotButton.gameObject.SetActive(hasWardrobeOptions);
+                appearanceNextSlotButton.interactable = hasWardrobeOptions;
+            }
+
+            if (appearancePreviousPieceButton != null)
+            {
+                appearancePreviousPieceButton.gameObject.SetActive(hasWardrobeOptions);
+                appearancePreviousPieceButton.interactable = hasWardrobeOptions;
+            }
+
+            if (appearanceNextPieceButton != null)
+            {
+                appearanceNextPieceButton.gameObject.SetActive(hasWardrobeOptions);
+                appearanceNextPieceButton.interactable = hasWardrobeOptions;
+            }
+
+            if (appearanceTogglePieceButton != null)
+            {
+                appearanceTogglePieceButton.gameObject.SetActive(hasWardrobeOptions);
+                appearanceTogglePieceButton.interactable = hasWardrobeOptions;
+            }
             if (appearanceSectionOpen)
             {
                 RefreshAppearanceCursorVisuals();
@@ -1400,7 +1443,11 @@ namespace NeonRoyale.UI
             PreparePreviewObject(currentAppearancePreview);
             ActivatePreviewRenderers(currentAppearancePreview);
             ApplyPreviewWardrobe(selected, preset, currentAppearancePreview.transform, usesPresetPreview);
-            FitPreviewToGround(currentAppearancePreview);
+            float previewTargetHeight = selected.id == CharacterId.Panda
+                && selected.prefab.GetComponent<PandaUnityAIPlayableVisual>() != null
+                ? PandaPreviewTargetHeight
+                : appearancePreviewTargetHeight;
+            FitPreviewToGround(currentAppearancePreview, previewTargetHeight);
 
             previewCharacterId = selected.id;
             hasPreviewCharacter = true;
@@ -1409,6 +1456,14 @@ namespace NeonRoyale.UI
         private GameObject ResolvePreviewSource(CharacterDefinition selected, WardrobePresetDefinition preset, out bool usesPresetPreview)
         {
             usesPresetPreview = false;
+            PandaUnityAIPlayableVisual playableVisual = selected != null && selected.prefab != null
+                ? selected.prefab.GetComponent<PandaUnityAIPlayableVisual>()
+                : null;
+            if (playableVisual != null && playableVisual.AppearancePreviewPrefab != null)
+            {
+                return GetPreviewSource(playableVisual.AppearancePreviewPrefab);
+            }
+
             WardrobeCatalogDefinition catalog = activeAppearanceCatalog ?? GetAppearanceCatalog(selected);
             if (!CatalogHasAnyPiece(catalog) && preset != null)
             {
@@ -1592,7 +1647,7 @@ namespace NeonRoyale.UI
             }
         }
 
-        private void FitPreviewToGround(GameObject preview)
+        private void FitPreviewToGround(GameObject preview, float targetHeight)
         {
             if (preview == null || appearancePreviewRoot == null)
             {
@@ -1604,9 +1659,9 @@ namespace NeonRoyale.UI
                 return;
             }
 
-            if (bounds.size.y > 0.001f && appearancePreviewTargetHeight > 0.001f)
+            if (bounds.size.y > 0.001f && targetHeight > 0.001f)
             {
-                float scaleFactor = Mathf.Clamp(appearancePreviewTargetHeight / bounds.size.y, 0.2f, 100f);
+                float scaleFactor = Mathf.Clamp(targetHeight / bounds.size.y, 0.2f, 100f);
                 preview.transform.localScale *= scaleFactor;
                 TryCalculateRendererBounds(preview, out bounds);
             }

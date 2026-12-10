@@ -13,12 +13,4 @@ MonoBehaviour:
   m_Name: NR_Panda_Wardrobe_Catalog
   m_EditorClassIdentifier: Assembly-CSharp::NeonRoyale.Core.WardrobeCatalogDefinition
   characterFit: 0
-  pieces:
-  - {fileID: 11400000, guid: e23993ec8bcae984a86cbd0fc21f63ba, type: 2}
-  - {fileID: 11400000, guid: c2657d507aa57e84a8cab546c9e13109, type: 2}
-  - {fileID: 11400000, guid: d8d7b9f8275a36942a90d8ba0bb0486a, type: 2}
-  - {fileID: 11400000, guid: 863d33c301436294c9a6191d0dd09e4e, type: 2}
-  - {fileID: 11400000, guid: 74b4e37d8f296564f848a31e42e5ff01, type: 2}
-  - {fileID: 11400000, guid: 32d2ccba7ef16eb44b8a110322257387, type: 2}
-  - {fileID: 11400000, guid: 065effeea329c4647b81e0fce66d5c24, type: 2}
-  - {fileID: 11400000, guid: 6a11105a3ae06e5478a747d3312bc788, type: 2}
+  pieces: []
